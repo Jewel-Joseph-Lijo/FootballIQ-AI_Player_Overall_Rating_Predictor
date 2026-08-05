@@ -134,25 +134,7 @@ cd football-player-overall-rating-predictor
 pip install -r requirements.txt
 ```
 
-### 4. Download the Dataset
-
-Download the FIFA 23 player dataset from the kaggle and place it inside:
-
-```
-dataset/
-```
-
-### 5. Train the Models
-
-Run the model training script to generate:
-
-- `gk_model.pkl`
-- `outfield_model.pkl`
-- `outfield_encoder.pkl`
-
-Place the generated files inside the `model` folder.
-
-### 6. Run the Flask Application
+### 4. Run the Flask Application
 
 ```bash
 python app.py

@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FootballIQ Rating Predictor</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --navy: #071b2d;
+      --navy-deep: #04111d;
+      --emerald: #21d08b;
+      --emerald-dark: #0c9f68;
+      --ink: #eaf8f2;
+      --muted: #9eb8af;
+      --glass: rgba(12, 40, 51, 0.72);
+      --glass-border: rgba(179, 255, 219, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 5%, rgba(33, 208, 139, 0.20), transparent 27rem),
+        radial-gradient(circle at 90% 12%, rgba(35, 113, 143, 0.28), transparent 26rem),
+        linear-gradient(145deg, var(--navy-deep), var(--navy) 55%, #09283a);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      isolation: isolate;
+      padding: 28px 20px 44px;
+    }
+
+    .pitch-lines {
+      position: fixed;
+      z-index: -1;
+      width: 560px;
+      height: 760px;
+      right: -170px;
+      top: -140px;
+      border: 1px solid rgba(125, 246, 190, 0.10);
+      border-radius: 46%;
+      transform: rotate(28deg);
+      pointer-events: none;
+    }
+
+    .pitch-lines::before,
+    .pitch-lines::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(125, 246, 190, 0.10);
+      border-radius: 50%;
+    }
+
+    .pitch-lines::before {
+      width: 180px;
+      height: 180px;
+      top: 280px;
+      left: 186px;
+    }
+
+    .pitch-lines::after {
+      width: 440px;
+      height: 230px;
+      top: 67px;
+      left: 59px;
+      border-radius: 0 0 220px 220px;
+      border-top: 0;
+    }
+
+    .dashboard-wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .brand-mark {
+      width: 45px;
+      height: 45px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      color: #062519;
+      background: linear-gradient(145deg, #7cffbc, var(--emerald));
+      box-shadow: 0 10px 28px rgba(33, 208, 139, 0.28);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      background: rgba(120, 255, 190, 0.09);
+      border: 1px solid rgba(120, 255, 190, 0.15);
+      border-radius: 999px;
+      color: #b7f8d5;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 5px rgba(33, 208, 139, 0.10);
+      animation: pulse 1.8s infinite;
+    }
+
+    .hero-copy {
+      animation: rise-in 0.7s ease-out both;
+    }
+
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      margin-top: 30px;
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      background: var(--glass);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: rise-in 0.8s 0.1s ease-out both;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      top: -220px;
+      right: -90px;
+      background: radial-gradient(circle, rgba(83, 255, 171, 0.15), transparent 68%);
+      pointer-events: none;
+    }
+
+    .predictor-header {
+      position: relative;
+      padding: 29px 32px 22px;
+      border-bottom: 1px solid rgba(179, 255, 219, 0.11);
+    }
+
+    .section-kicker {
+      color: #75eebb;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .predictor-body {
+      padding: 28px 32px 32px;
+    }
+
+    .input-card {
+      height: 100%;
+      padding: 15px 16px;
+      border: 1px solid rgba(184, 255, 221, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .input-card:focus-within {
+      border-color: rgba(73, 241, 157, 0.60);
+      background: rgba(33, 208, 139, 0.07);
+      transform: translateY(-2px);
+    }
+
+    .input-card label,
+    .attribute-name {
+      display: block;
+      margin-bottom: 8px;
+      color: #b9d4c9;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .select-control,
+    .number-control {
+      width: 100%;
+      color: #f1fff8;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .select-control option { background: #0b2b38; color: #effff7; }
+    .number-control::-webkit-inner-spin-button { opacity: 0.6; }
+
+    .attribute-panel {
+      margin-top: 24px;
+      padding: 22px;
+      border: 1px solid rgba(184, 255, 221, 0.10);
+      border-radius: 19px;
+      background: rgba(1, 17, 27, 0.22);
+    }
+
+    .attribute-row {
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(184, 255, 221, 0.08);
+    }
+
+    .attribute-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .value-chip {
+      min-width: 39px;
+      padding: 4px 7px;
+      border: 1px solid rgba(79, 239, 157, 0.18);
+      border-radius: 8px;
+      background: rgba(33, 208, 139, 0.12);
+      color: #8dffc5;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .range-control {
+      width: 100%;
+      height: 5px;
+      border-radius: 20px;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(to right, var(--emerald) 0%, var(--emerald) 50%, rgba(196, 255, 223, 0.16) 50%, rgba(196, 255, 223, 0.16) 100%);
+    }
+
+    .range-control::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #d8ffea;
+      border-radius: 50%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px rgba(33, 208, 139, 0.18);
+    }
+
+    .range-control::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 3px solid #d8ffea;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px rgba(33, 208, 139, 0.18);
+    }
+
+    .action-btn {
+      min-height: 50px;
+      padding: 12px 20px;
+      border-radius: 13px;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .primary-btn {
+      border: 0;
+      box-shadow: 0 14px 26px rgba(33, 208, 139, 0.20);
+    }
+
+    .secondary-btn {
+      border: 1px solid rgba(206, 255, 227, 0.16);
+    }
+
+    .result-panel {
+      display: flex;
+      margin-top: 24px;
+      padding: 21px 23px;
+      border: 1px solid rgba(100, 255, 181, 0.25);
+      border-radius: 19px;
+      background: linear-gradient(100deg, rgba(20, 151, 99, 0.21), rgba(9, 54, 67, 0.53));
+      animation: result-in 0.45s ease-out both;
+    }
+
+    .rating-orb {
+      flex: 0 0 auto;
+      width: 86px;
+      height: 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 5px solid rgba(139, 255, 194, 0.20);
+      border-radius: 50%;
+      color: #edfff4;
+      background: radial-gradient(circle at 32% 27%, #36dc99, #0c8c61);
+      box-shadow: 0 0 35px rgba(33, 208, 139, 0.22);
+    }
+
+    .rating-number {
+      font-family: "Fraunces", serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .rating-label {
+      margin-top: 3px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+    }
+
+    .hidden-panel { display: none; }
+
+    .footer-note {
+      color: rgba(208, 243, 226, 0.55);
+      font-size: 0.76rem;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(116, 255, 189, 0.55);
+      outline-offset: 3px;
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(17px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes result-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.45; box-shadow: 0 0 0 8px rgba(33, 208, 139, 0.03); }
+    }
+
+    @media (max-width: 575px) {
+      .app-shell { padding: 20px 13px 34px; }
+      .predictor-header, .predictor-body { padding-left: 19px; padding-right: 19px; }
+      .brand-title { font-size: 1.25rem; }
+      .result-panel { align-items: flex-start; }
+    }
+  </style>
+  </head>
+ <body data-template-id="__page-root">
+  <div class="app-shell">
+   <div class="pitch-lines" aria-hidden="true"></div>
+   <header class="dashboard-wrap d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+    <div class="d-flex align-items-center gap-3 hero-copy">
+     <div class="brand-mark" aria-hidden="true"><i data-lucide="shield-check" width="23" height="23"></i>
+     </div>
+     <div>
+      <div data-template-id="brand-name" class="canva-text brand-title fw-bold fs-4 lh-1">FootballIQ</div>
+      <div data-template-id="brand-tagline" class="canva-text mt-1 small" style="color:#98b6aa;">AI player intelligence</div>
+     </div>
+    </div>
+    <div data-template-id="ai-status" class="canva-tag status-pill"><span class="status-dot" aria-hidden="true"></span> <span></span>
+    </div>
+   </header>
+   <main class="dashboard-wrap">
+    <section class="hero-copy mt-5" aria-labelledby="page-title">
+     <div data-template-id="hero-eyebrow" class="canva-text section-kicker">FootballIQ / Player Lab</div>
+     <h1 data-template-id="page-title" class="canva-text mt-2 mb-2 fw-bold" style="font-family:Fraunces,serif;">AI Player Overall Rating Predictor</h1>
+     <p data-template-id="page-description" class="canva-text mb-0" style="max-width:620px;color:#b6d2c5;">Build a complete player profile and let FootballIQ estimate the rating your talent deserves.</p>
+    </section>
+    <section data-template-id="predictor-card" class="canva-card glass-card" aria-labelledby="predictor-title">
+     <div class="predictor-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+      <div>
+       <div data-template-id="form-kicker" class="canva-text section-kicker">Prediction workspace</div>
+       <h2 data-template-id="predictor-title" class="canva-text mb-0 mt-1 fw-bold fs-4">Create your player profile</h2>
+      </div>
+      <div class="d-flex align-items-center gap-2" style="color:#83f1bb;"><i data-lucide="brain-circuit" width="21" height="21" aria-hidden="true"></i> <span data-template-id="model-label" class="canva-text small fw-semibold">AI rating engine</span>
+      </div>
+     </div>
+     <div class="predictor-body">
+      <form id="predictor-form" action="/" method="POST">
+       <div class="row g-3">
+        <div class="col-12">
+         <div class="input-card"><label data-template-id="position-label" class="canva-text" for="position">Player position</label>
+          <div class="d-flex align-items-center gap-2"><i data-lucide="map-pin" width="18" height="18" style="color:#6ce6a5;" aria-hidden="true"></i> <select id="position" name="position" class="select-control" aria-describedby="position-help"> <option value="ST" {% if position == 'ST' %}selected{% endif %}>ST — Striker</option> <option value="GK" {% if position == 'GK' %}selected{% endif %}>GK — Goalkeeper</option> <option value="CB" {% if position == 'CB' %}selected{% endif %}>CB — Centre Back</option> <option value="LB" {% if position == 'LB' %}selected{% endif %}>LB — Left Back</option> <option value="RB" {% if position == 'RB' %}selected{% endif %}>RB — Right Back</option> <option value="CDM" {% if position == 'CDM' %}selected{% endif %}>CDM — Defensive Midfielder</option> <option value="CM" {% if position == 'CM' %}selected{% endif %}>CM — Central Midfielder</option> <option value="CAM" {% if position == 'CAM' %}selected{% endif %}>CAM — Attacking Midfielder</option> <option value="LM" {% if position == 'LM' %}selected{% endif %}>LM — Left Midfielder</option> <option value="RM" {% if position == 'RM' %}selected{% endif %}>RM — Right Midfielder</option> <option value="LW" {% if position == 'LW' %}selected{% endif %}>LW — Left Winger</option> <option value="RW" {% if position == 'RW' %}selected{% endif %}>RW — Right Winger</option> <option value="CF" {% if position == 'CF' %}selected{% endif %}>CF — Centre Forward</option> <option value="LWB" {% if position == 'LWB' %}selected{% endif %}>LWB — Left Wing Back</option> <option value="RWB" {% if position == 'RWB' %}selected{% endif %}>RWB — Right Wing Back</option> </select>
+          </div><span id="position-help" class="visually-hidden">Choose the player position to load the correct attribute profile.</span>
+         </div>
+        </div>
+        <div class="col-md-4">
+         <div class="input-card"><label data-template-id="age-label" class="canva-text" for="age">Age</label> <input id="age" name="age" class="number-control" type="number" min="16" max="45" value="{{ age|default(24) }}">
+         </div>
+        </div>
+        <div class="col-md-4">
+         <div class="input-card"><label data-template-id="height-label" class="canva-text" for="height">Height (cm)</label> <input id="height" name="height" class="number-control" type="number" min="150" max="220" value="{{ height|default(180) }}">
+         </div>
+        </div>
+        <div class="col-md-4">
+         <div class="input-card"><label data-template-id="weight-label" class="canva-text" for="weight">Weight (kg)</label> <input id="weight" name="weight" class="number-control" type="number" min="45" max="130" value="{{ weight|default(75) }}">
+         </div>
+        </div>
+       </div>
+       <div id="outfield-panel" class="attribute-panel">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+         <h3 data-template-id="outfield-heading" class="canva-text fs-6 mb-0 fw-bold">Outfield Attributes</h3><i data-lucide="goal" width="20" height="20" style="color:#5eeaa3;" aria-hidden="true"></i>
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Pace<label data-template-id="pace-label" class="canva-text attribute-name" for="pace"></label><output id="pace-value" class="value-chip">{{ pace|default(78) }}</output>
+         </div><input id="pace" name="pace" class="range-control" type="range" min="1" max="99" value="{{ pace|default(78) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Shooting<label data-template-id="shooting-label" class="canva-text attribute-name" for="shooting"></label><output id="shooting-value" class="value-chip">{{ shooting|default(76) }}</output>
+         </div><input id="shooting" name="shooting" class="range-control" type="range" min="1" max="99" value="{{ shooting|default(76) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Passing<label data-template-id="passing-label" class="canva-text attribute-name" for="passing"></label><output id="passing-value" class="value-chip">{{ passing|default(74) }}</output>
+         </div><input id="passing" name="passing" class="range-control" type="range" min="1" max="99" value="{{ passing|default(74) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Dribbling<label data-template-id="dribbling-label" class="canva-text attribute-name" for="dribbling"></label><output id="dribbling-value" class="value-chip">{{ dribbling|default(79) }}</output>
+         </div><input id="dribbling" name="dribbling" class="range-control" type="range" min="1" max="99" value="{{ dribbling|default(79) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Defending<label data-template-id="defending-label" class="canva-text attribute-name" for="defending"></label><output id="defending-value" class="value-chip">{{ defending|default(52) }}</output>
+         </div><input id="defending" name="defending" class="range-control" type="range" min="1" max="99" value="{{ defending|default(52) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Physicality<label data-template-id="physicality-label" class="canva-text attribute-name" for="physicality"></label><output id="physicality-value" class="value-chip">{{ physicality|default(73) }}</output>
+         </div><input id="physicality" name="physicality" class="range-control" type="range" min="1" max="99" value="{{ physicality|default(73) }}">
+        </div>
+       </div>
+       <div id="goalkeeper-panel" class="attribute-panel hidden-panel">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+         <h3 data-template-id="goalkeeper-heading" class="canva-text fs-6 mb-0 fw-bold">GK Attributes</h3><i data-lucide="hand" width="20" height="20" style="color:#5eeaa3;" aria-hidden="true"></i>
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Diving<label data-template-id="diving-label" class="canva-text attribute-name" for="diving"></label><output id="diving-value" class="value-chip">{{ diving|default(78) }}</output>
+         </div><input id="diving" name="diving" class="range-control" type="range" min="1" max="99" value="{{ diving|default(78) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Handling<label data-template-id="handling-label" class="canva-text attribute-name" for="handling"></label><output id="handling-value" class="value-chip">{{ handling|default(75) }}</output>
+         </div><input id="handling" name="handling" class="range-control" type="range" min="1" max="99" value="{{ handling|default(75) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Kicking<label data-template-id="kicking-label" class="canva-text attribute-name" for="kicking"></label><output id="kicking-value" class="value-chip">{{ kicking|default(72) }}</output>
+         </div><input id="kicking" name="kicking" class="range-control" type="range" min="1" max="99" value="{{ kicking|default(72) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Reflexes<label data-template-id="reflexes-label" class="canva-text attribute-name" for="reflexes"></label><output id="reflexes-value" class="value-chip">{{ reflexes|default(81) }}</output>
+         </div><input id="reflexes" name="reflexes" class="range-control" type="range" min="1" max="99" value="{{ reflexes|default(81) }}">
+        </div>
+        <div class="attribute-row">
+         <div class="d-flex justify-content-between align-items-center">Positioning<label data-template-id="gkpositioning-label" class="canva-text attribute-name" for="gkpositioning"></label><output id="gkpositioning-value" class="value-chip">{{ gkpositioning|default(77) }}</output>
+         </div><input id="gkpositioning" name="gkpositioning" class="range-control" type="range" min="1" max="99" value="{{ gkpositioning|default(77) }}">
+        </div>
+       </div>
+       <div class="row g-3 mt-2">
+        <div class="col-sm-7"><button data-template-id="predict-button" class="canva-button action-btn primary-btn w-100" type="submit"> <i data-lucide="sparkles" width="19" height="19" class="me-2" aria-hidden="true"></i> <span></span> </button>
+        </div>
+        <div class="col-sm-5"><button data-template-id="reset-button" class="canva-button action-btn secondary-btn w-100" type="button"> <i data-lucide="rotate-ccw" width="18" height="18" class="me-2" aria-hidden="true"></i> <span></span> </button>
+        </div>
+       </div>
+       <section id="result-panel"
+         class="result-panel gap-3 align-items-center"
+         aria-live="polite"
+         aria-labelledby="result-heading">
+        <div class="rating-orb">
+            <span id="rating-number" class="rating-number">
+            {% if prediction is not none %}
+                {{ prediction }}
+            {% endif %}
+            </span>
+            <span data-template-id="rating-orb-label"
+              class="canva-text rating-label">
+                Overall Rating
+            </span>
+        </div>
+        <div>
+            <div data-template-id="result-kicker"
+                class="canva-text section-kicker mb-1">
+                Prediction Result
+            </div>
+            <h3 id="result-heading"
+                data-template-id="result-heading"
+                class="canva-text fs-5 mb-1 fw-bold">
+                    AI Predicted Overall Rating
+            </h3>
+            <p id="result-summary"
+                class="mb-0 small"
+                style="color:#c4e9d7;">
+                {% if prediction %}
+                    The AI model predicts an overall player rating of
+                    <strong>{{ prediction }}</strong>.
+                {% else %}
+                    The AI model will display the predicted overall player rating here after you submit the form.
+                {% endif %}
+            </p>
+        </div>
+       </section>
+      </form>
+     </div>
+    </section>
+    <footer class="dashboard-wrap mt-4 text-center">
+     <p data-template-id="footer-note" class="canva-text footer-note mb-0">FootballIQ estimates are designed for player profiling and comparison.</p>
+    </footer>
+   </main>
+  </div>
+  <script>
+    const initialValues = {
+      position: "ST", age: 24, height: 180, weight: 75,
+      pace: 78, shooting: 76, passing: 74, dribbling: 79, defending: 52, physicality: 73,
+      diving: 78, handling: 75, kicking: 72, reflexes: 81, gkpositioning: 77
+    };
+
+    const position = document.getElementById("position");
+    const outfieldPanel = document.getElementById("outfield-panel");
+    const goalkeeperPanel = document.getElementById("goalkeeper-panel");
+    const resultPanel = document.getElementById("result-panel");
+
+    function updateRangeAppearance(input) {
+      const value = Number(input.value);
+      const percentage = ((value - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
+      input.style.background = `linear-gradient(to right, #21d08b 0%, #21d08b ${percentage}%, rgba(196, 255, 223, 0.16) ${percentage}%, rgba(196, 255, 223, 0.16) 100%)`;
+      document.getElementById(input.id + "-value").value = value;
+      document.getElementById(input.id + "-value").textContent = value;
+    }
+
+    function syncPositionPanels(hideResult = false) {
+      const isGoalkeeper = position.value === "GK";
+      goalkeeperPanel.classList.toggle("hidden-panel", !isGoalkeeper);
+      outfieldPanel.classList.toggle("hidden-panel", isGoalkeeper);
+      if (hideResult) {
+        resultPanel.classList.remove("visible");
+      }
+    }
+
+    document.querySelectorAll(".range-control").forEach((input) => {
+      updateRangeAppearance(input);
+      input.addEventListener("input", () => {
+        updateRangeAppearance(input);
+      });
+    });
+
+    ["age", "height", "weight"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {});
+    });
+
+    position.addEventListener("change", syncPositionPanels);
+
+    const resetButton = document.querySelector('[data-template-id="reset-button"]');
+    if (resetButton) {
+      resetButton.addEventListener("click", () => {
+        window.location.href = window.location.pathname;
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      syncPositionPanels();
+    });
+  </script>
+ </body>
+</html>

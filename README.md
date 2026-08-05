@@ -45,7 +45,7 @@ An AI-powered web application that predicts the **overall rating of a football p
 
 You can access the deployed application here:
 
-**🔗 https://your-app-name.onrender.com**
+**🔗 https://footballiq-ai-uy5z.onrender.com**
 
 ---
 

@@ -266,6 +266,7 @@
 
     /* Main Workspace Card */
     .glass-card {
+      scroll-margin-top: 96px;
       position: relative;
       overflow: hidden;
       border: 1px solid var(--glass-border);
@@ -710,6 +711,9 @@
         0 0 35px rgba(33, 208, 139, 0.12),
         inset 0 1px 1px rgba(184, 255, 221, 0.22);
       animation: result-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+      box-sizing: border-box;
+      width: 100%;
+      overflow: hidden;
     }
 
     .profile-card-topbar {
@@ -841,7 +845,10 @@
       margin-top: 10px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
       gap: 8px;
+      text-align: center;
     }
 
     .avatar-position-pill {
@@ -893,6 +900,7 @@
     .details-role-name {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       margin: 0;
       color: #ffffff;
@@ -1012,6 +1020,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(184, 255, 221, 0.06);
@@ -1192,6 +1202,8 @@
       color: #a4ffd8;
       font-size: 0.75rem;
       font-weight: 700;
+      white-space: normal;
+      line-height: 1.3;
     }
 
     .rating-profile-title {
@@ -1325,14 +1337,51 @@
       .attribute-panel {
         padding: 20px 16px;
       }
+
+      /* Result Panel Responsive (Tablet & Mobile < 768px) */
+      .result-panel {
+        padding: 20px 16px;
+        margin-top: 24px;
+        border-radius: 18px;
+        box-sizing: border-box;
+      }
+
+      .profile-card-topbar {
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+      }
+
+      .player-details-card {
+        padding: 18px 16px;
+        border-radius: 14px;
+      }
+
+      .profile-attributes-deck {
+        margin-top: 16px;
+        padding: 16px 14px;
+        border-radius: 14px;
+      }
+
+      .profile-rating-deck {
+        margin-top: 16px;
+        padding: 20px 16px;
+        border-radius: 14px;
+      }
+
+      .rating-hero-wrapper {
+        gap: 18px;
+      }
+
       .rating-orb {
-        width: 110px;
-        height: 110px;
+        width: 108px;
+        height: 108px;
         padding: 8px 6px;
       }
+
       .rating-number {
         font-size: 2.1rem;
       }
+
       .rating-label {
         font-size: 0.5rem;
         max-width: 64px;
@@ -1340,16 +1389,304 @@
       }
     }
 
-    @media (max-width: 575px) {
-      .result-panel {
+    @media (max-width: 639px) {
+      .rating-hero-wrapper {
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 18px;
-        padding: 22px 18px;
+        gap: 16px;
       }
+
+      .rating-assessment-block {
+        width: 100%;
+        text-align: center;
+      }
+
+      .rating-assessment-block .d-flex {
+        justify-content: center !important;
+      }
+
+      .tier-pill {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.3;
+      }
+    }
+
+    @media (max-width: 575px) {
+      .predictor-body {
+        padding: 18px 14px 24px;
+      }
+
+      .result-panel {
+        padding: 16px 12px;
+        margin-top: 20px;
+        border-radius: 16px;
+      }
+
+      .profile-card-topbar {
+        gap: 8px;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+      }
+
+      .profile-badge-pill {
+        font-size: 0.7rem;
+        padding: 4px 9px;
+      }
+
+      .scouting-tag {
+        font-size: 0.68rem;
+        padding: 4px 7px;
+      }
+
+      .profile-timestamp {
+        font-size: 0.7rem;
+      }
+
+      .player-visual-card {
+        padding: 16px 12px;
+        border-radius: 14px;
+      }
+
+      .player-avatar-stage {
+        width: 110px;
+        height: 110px;
+        margin: 2px 0;
+      }
+
+      .avatar-aura {
+        width: 100px;
+        height: 100px;
+      }
+
+      .avatar-tag-row {
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .avatar-position-pill {
+        font-size: 0.78rem;
+        padding: 2px 7px;
+      }
+
+      .avatar-tag-label {
+        font-size: 0.65rem;
+      }
+
+      .player-details-card {
+        padding: 14px 12px;
+        border-radius: 14px;
+      }
+
+      .details-header-row {
+        gap: 8px;
+      }
+
+      .details-role-name {
+        font-size: 1.05rem;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .role-badge {
+        font-size: 0.85rem;
+        padding: 2px 8px;
+      }
+
+      .profile-verified-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      .details-divider {
+        margin: 10px 0;
+      }
+
+      .demographics-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .demo-card {
+        padding: 8px 4px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .demo-label {
+        font-size: 0.62rem;
+        justify-content: center;
+        gap: 3px;
+        margin-bottom: 2px;
+      }
+
+      .demo-value {
+        font-size: 1.05rem;
+        line-height: 1.15;
+      }
+
+      .demo-unit {
+        font-size: 0.68rem;
+      }
+
+      .scouting-meta-card {
+        padding: 7px 10px;
+        font-size: 0.74rem;
+        gap: 6px;
+        border-radius: 8px;
+      }
+
+      .profile-attributes-deck {
+        margin-top: 14px;
+        padding: 14px 10px;
+        border-radius: 14px;
+      }
+
+      .attributes-deck-header {
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        gap: 6px;
+      }
+
+      .deck-title {
+        font-size: 0.76rem;
+      }
+
+      .deck-count-pill {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+      }
+
+      .attributes-deck-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .attributes-deck-grid.gk-attr-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .attributes-deck-grid.gk-attr-grid .stat-pill-card {
+        flex: 1 1 calc(33.333% - 6px);
+        min-width: 72px;
+        max-width: calc(50% - 3px);
+      }
+
+      .stat-pill-card {
+        padding: 9px 4px;
+        border-radius: 8px;
+      }
+
+      .stat-abbr {
+        font-size: 0.65rem;
+        margin-bottom: 2px;
+      }
+
+      .stat-num {
+        font-size: 1.15rem;
+      }
+
+      .stat-full {
+        font-size: 0.58rem;
+        margin-top: 2px;
+      }
+
+      .profile-rating-deck {
+        margin-top: 14px;
+        padding: 16px 12px;
+        border-radius: 14px;
+      }
+
       .rating-orb {
+        width: 102px;
+        height: 102px;
+        padding: 6px 4px;
         margin: 0 auto;
+      }
+
+      .rating-number {
+        font-size: 2rem;
+      }
+
+      .rating-label {
+        font-size: 0.48rem;
+        max-width: 60px;
+      }
+
+      .rating-profile-title {
+        font-size: 1.1rem;
+        margin: 4px 0 6px;
+      }
+
+      .result-summary {
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      .result-summary strong {
+        font-size: 0.92rem;
+        padding: 1px 5px;
+      }
+
+      .profile-awaiting-state {
+        padding: 16px 10px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .demographics-grid {
+        gap: 4px;
+      }
+
+      .demo-card {
+        padding: 6px 2px;
+      }
+
+      .demo-value {
+        font-size: 0.95rem;
+      }
+
+      .demo-label {
+        font-size: 0.58rem;
+      }
+
+      .attributes-deck-grid {
+        gap: 4px;
+      }
+
+      .stat-pill-card {
+        padding: 7px 2px;
+      }
+
+      .stat-num {
+        font-size: 1.05rem;
+      }
+
+      .stat-abbr {
+        font-size: 0.6rem;
+      }
+
+      .stat-full {
+        font-size: 0.54rem;
+      }
+
+      .rating-orb {
+        width: 96px;
+        height: 96px;
+      }
+
+      .rating-number {
+        font-size: 1.85rem;
+      }
+
+      .rating-label {
+        font-size: 0.46rem;
+        max-width: 56px;
       }
     }
 
@@ -1431,8 +1768,9 @@
     </section>
 
     <!-- Main Prediction Interface Card -->
-    <section data-template-id="predictor-card" class="glass-card" aria-labelledby="predictor-title">
-     <div class="predictor-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+    <section id="predictor-card" data-template-id="predictor-card" class="glass-card" aria-labelledby="predictor-title">
+     <form id="predictor-form" action="/" method="POST">
+      <div class="predictor-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
       <div>
        <div data-template-id="form-kicker" class="section-kicker">
         <i data-lucide="sliders" width="13" height="13"></i>
@@ -1449,7 +1787,6 @@
      </div>
 
      <div class="predictor-body">
-      <form id="predictor-form" action="/#result-panel" method="POST">
        <!-- Player Information Section -->
        <div class="input-section-title">
         <i data-lucide="user-check" width="16" height="16"></i>
@@ -1784,7 +2121,7 @@
         {% if prediction is not none %}
         <!-- Header Bar of Player Profile -->
         <div class="profile-card-topbar">
-         <div class="d-flex align-items-center gap-2">
+         <div class="d-flex align-items-center gap-2 flex-wrap">
           <span data-template-id="result-kicker" class="profile-badge-pill">
            <i data-lucide="shield" width="13" height="13"></i>
            <span>Player Prediction Profile</span>
@@ -2076,8 +2413,8 @@
         </div>
         {% endif %}
        </section>
-      </form>
-     </div>
+      </div>
+     </form>
     </section>
 
     <!-- Footer -->
@@ -2168,25 +2505,14 @@
       }
       syncPositionPanels(false);
 
-      // Smooth scroll to prediction result if calculated after POST
-      if (prediction!==null) {
+      // Smooth scroll to prediction card if calculated after POST
+      if (prediction !== null) {
       setTimeout(() => {
-        const resPanel = document.getElementById("result-panel");
-        if (resPanel) {
-          resPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const card = document.getElementById("predictor-card");
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-      }, 120);
-      }
-      
-      // Trigger auto-scroll on form submission
-      const predictorForm = document.getElementById("predictor-form");
-      if (predictorForm) {
-        predictorForm.addEventListener("submit", () => {
-          const resPanel = document.getElementById("result-panel");
-          if (resPanel) {
-            resPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
+      }, 100);
       }
     });
   </script>

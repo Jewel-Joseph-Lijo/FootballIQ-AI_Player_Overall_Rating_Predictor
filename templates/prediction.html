@@ -3,524 +3,2095 @@
  <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FootballIQ Rating Predictor</title>
+  <meta name="description" content="FootballIQ — AI Player Overall Rating Predictor powered by Machine Learning">
+  <meta name="theme-color" content="#04111d">
+  <title>FootballIQ — AI Player Overall Rating Predictor</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..900;1,9..40,300..900&amp;family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
       --navy: #071b2d;
       --navy-deep: #04111d;
+      --navy-card: #092237;
       --emerald: #21d08b;
+      --emerald-light: #52e8aa;
       --emerald-dark: #0c9f68;
+      --emerald-glow: rgba(33, 208, 139, 0.28);
       --ink: #eaf8f2;
+      --ink-secondary: #cde4db;
       --muted: #9eb8af;
       --glass: rgba(12, 40, 51, 0.72);
+      --glass-hover: rgba(16, 52, 66, 0.85);
       --glass-border: rgba(179, 255, 219, 0.16);
+      --glass-border-focus: rgba(33, 208, 139, 0.55);
+      --input-bg: rgba(6, 26, 38, 0.65);
+      --card-radius: 24px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      margin: 0;
       width: 100%;
-      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
-      font-family: "DM Sans", sans-serif;
+      min-height: 100vh;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(circle at 8% 5%, rgba(33, 208, 139, 0.20), transparent 27rem),
-        radial-gradient(circle at 90% 12%, rgba(35, 113, 143, 0.28), transparent 26rem),
-        linear-gradient(145deg, var(--navy-deep), var(--navy) 55%, #09283a);
+      background-color: var(--navy-deep);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(33, 208, 139, 0.18), transparent 32rem),
+        radial-gradient(circle at 88% 18%, rgba(20, 120, 155, 0.22), transparent 30rem),
+        radial-gradient(circle at 50% 85%, rgba(12, 159, 104, 0.15), transparent 36rem),
+        linear-gradient(155deg, var(--navy-deep) 0%, var(--navy) 48%, #051624 100%);
+      background-attachment: fixed;
       overflow-x: hidden;
+      line-height: 1.5;
     }
 
+    /* Ambient Pitch Grid & Tactical Markings */
+    .pitch-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.85;
+    }
+
+    .pitch-svg {
+      position: absolute;
+      top: -120px;
+      right: -240px;
+      width: 900px;
+      height: 1100px;
+      opacity: 0.18;
+      transform: rotate(18deg);
+      transition: transform 0.8s ease;
+    }
+
+    .pitch-svg-bottom {
+      position: absolute;
+      bottom: -300px;
+      left: -200px;
+      width: 800px;
+      height: 900px;
+      opacity: 0.12;
+      transform: rotate(-25deg);
+    }
+
+    .tactical-grid {
+      position: absolute;
+      inset: 0;
+      background-size: 60px 60px;
+      background-image: 
+        linear-gradient(to right, rgba(33, 208, 139, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(33, 208, 139, 0.025) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, transparent 75%);
+    }
+
+    /* App Shell */
     .app-shell {
       position: relative;
+      z-index: 1;
       width: 100%;
-      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
-      isolation: isolate;
-      padding: 28px 20px 44px;
-    }
-
-    .pitch-lines {
-      position: fixed;
-      z-index: -1;
-      width: 560px;
-      height: 760px;
-      right: -170px;
-      top: -140px;
-      border: 1px solid rgba(125, 246, 190, 0.10);
-      border-radius: 46%;
-      transform: rotate(28deg);
-      pointer-events: none;
-    }
-
-    .pitch-lines::before,
-    .pitch-lines::after {
-      content: "";
-      position: absolute;
-      border: 1px solid rgba(125, 246, 190, 0.10);
-      border-radius: 50%;
-    }
-
-    .pitch-lines::before {
-      width: 180px;
-      height: 180px;
-      top: 280px;
-      left: 186px;
-    }
-
-    .pitch-lines::after {
-      width: 440px;
-      height: 230px;
-      top: 67px;
-      left: 59px;
-      border-radius: 0 0 220px 220px;
-      border-top: 0;
+      min-height: 100vh;
+      padding: 24px 20px 48px;
     }
 
     .dashboard-wrap {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
+    /* Navigation Bar */
+    .glass-nav {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 32px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      background: rgba(7, 27, 45, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(179, 255, 219, 0.04);
+      transition: all 0.3s ease;
+    }
+
     .brand-mark {
-      width: 45px;
-      height: 45px;
+      position: relative;
+      width: 44px;
+      height: 44px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 14px;
-      color: #062519;
-      background: linear-gradient(145deg, #7cffbc, var(--emerald));
-      box-shadow: 0 10px 28px rgba(33, 208, 139, 0.28);
+      border-radius: 13px;
+      color: #031810;
+      background: linear-gradient(135deg, #7cffbc 0%, var(--emerald) 55%, var(--emerald-dark) 100%);
+      box-shadow: 0 8px 24px var(--emerald-glow), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .brand-mark:hover {
+      transform: scale(1.05) rotate(3deg);
+      box-shadow: 0 10px 30px rgba(33, 208, 139, 0.45);
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-dot {
+      color: var(--emerald);
+      display: inline-block;
+      text-shadow: 0 0 12px var(--emerald);
+    }
+
+    .brand-tagline {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 9px 13px;
-      background: rgba(120, 255, 190, 0.09);
-      border: 1px solid rgba(120, 255, 190, 0.15);
+      padding: 7px 14px;
+      background: rgba(33, 208, 139, 0.09);
+      border: 1px solid rgba(33, 208, 139, 0.22);
       border-radius: 999px;
       color: #b7f8d5;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
     }
 
     .status-dot {
+      position: relative;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: var(--emerald);
-      box-shadow: 0 0 0 5px rgba(33, 208, 139, 0.10);
-      animation: pulse 1.8s infinite;
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
 
-    .hero-copy {
-      animation: rise-in 0.7s ease-out both;
+    .status-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid var(--emerald);
+      opacity: 0.6;
+      animation: ripple 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
     }
 
+    /* Hero Section */
+    .hero-section {
+      margin-top: 40px;
+      margin-bottom: 28px;
+      padding: 0 32px;
+      animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #75eebb;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      background: rgba(33, 208, 139, 0.08);
+      border: 1px solid rgba(33, 208, 139, 0.16);
+      border-radius: 8px;
+    }
+
+    .hero-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title .highlight-text {
+      background: linear-gradient(135deg, #a4ffdb 0%, var(--emerald) 50%, #52e8aa 100%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    .hero-description {
+      max-width: 650px;
+      color: var(--ink-secondary);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* Main Workspace Card */
     .glass-card {
       position: relative;
       overflow: hidden;
-      margin-top: 30px;
       border: 1px solid var(--glass-border);
-      border-radius: 28px;
+      border-radius: var(--card-radius);
       background: var(--glass);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.26);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      animation: rise-in 0.8s 0.1s ease-out both;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      animation: rise-in 0.8s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     .glass-card::before {
       content: "";
       position: absolute;
-      width: 340px;
-      height: 340px;
-      top: -220px;
-      right: -90px;
-      background: radial-gradient(circle, rgba(83, 255, 171, 0.15), transparent 68%);
+      top: -150px;
+      right: -80px;
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(33, 208, 139, 0.14) 0%, transparent 68%);
       pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      bottom: -150px;
+      left: -80px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(20, 115, 145, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
     }
 
     .predictor-header {
       position: relative;
-      padding: 29px 32px 22px;
+      z-index: 1;
+      padding: 28px 32px 22px;
       border-bottom: 1px solid rgba(179, 255, 219, 0.11);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%);
     }
 
-    .section-kicker {
-      color: #75eebb;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
+    .engine-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(33, 208, 139, 0.08);
+      border: 1px solid rgba(33, 208, 139, 0.22);
+      color: #92ffd1;
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
     .predictor-body {
-      padding: 28px 32px 32px;
+      position: relative;
+      z-index: 1;
+      padding: 32px 32px 38px;
+    }
+
+    /* Player Profile Core Inputs */
+    .input-section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #79e8b7;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .input-card {
+      position: relative;
       height: 100%;
-      padding: 15px 16px;
-      border: 1px solid rgba(184, 255, 221, 0.12);
+      padding: 16px 18px;
+      border: 1px solid rgba(184, 255, 221, 0.14);
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.045);
-      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      background: var(--input-bg);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .input-card:hover {
+      border-color: rgba(33, 208, 139, 0.35);
+      background: rgba(8, 33, 49, 0.75);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
     .input-card:focus-within {
-      border-color: rgba(73, 241, 157, 0.60);
-      background: rgba(33, 208, 139, 0.07);
+      border-color: var(--glass-border-focus);
+      background: rgba(10, 40, 58, 0.85);
       transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(33, 208, 139, 0.15);
     }
 
-    .input-card label,
-    .attribute-name {
-      display: block;
-      margin-bottom: 8px;
-      color: #b9d4c9;
-      font-size: 0.82rem;
+    .input-card label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .input-card label .unit-badge {
+      font-size: 0.7rem;
+      color: #6ce6a5;
       font-weight: 600;
+      letter-spacing: normal;
+      background: rgba(33, 208, 139, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
     }
 
-    .select-control,
-    .number-control {
+    .input-control-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .input-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(33, 208, 139, 0.1);
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .select-control {
       width: 100%;
-      color: #f1fff8;
+      min-width: 0;
+      color: #ffffff;
       border: 0;
       outline: 0;
       background: transparent;
-      font-weight: 600;
-      font-size: 1rem;
+      font-weight: 700;
+      font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2321d08b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      padding-right: 28px;
     }
 
-    .select-control option { background: #0b2b38; color: #effff7; }
-    .number-control::-webkit-inner-spin-button { opacity: 0.6; }
+    .select-control option {
+      background: #082433;
+      color: #effff7;
+      padding: 10px;
+    }
 
+    .number-control {
+      width: 100%;
+      color: #ffffff;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-weight: 700;
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .number-control::-webkit-inner-spin-button,
+    .number-control::-webkit-outer-spin-button {
+      opacity: 0.7;
+      filter: invert(1) hue-rotate(100deg);
+      cursor: pointer;
+    }
+
+    /* Attribute Panels */
     .attribute-panel {
-      margin-top: 24px;
-      padding: 22px;
-      border: 1px solid rgba(184, 255, 221, 0.10);
-      border-radius: 19px;
-      background: rgba(1, 17, 27, 0.22);
+      margin-top: 30px;
+      padding: 26px 28px;
+      border: 1px solid rgba(184, 255, 221, 0.14);
+      border-radius: 20px;
+      background: linear-gradient(165deg, rgba(6, 26, 38, 0.5) 0%, rgba(4, 18, 28, 0.7) 100%);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: all 0.3s ease;
     }
 
-    .attribute-row {
-      padding: 13px 0;
+    .attribute-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
       border-bottom: 1px solid rgba(184, 255, 221, 0.08);
     }
 
-    .attribute-row:last-child {
-      padding-bottom: 0;
-      border-bottom: 0;
+    .attribute-panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .attribute-counter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(33, 208, 139, 0.1);
+      border: 1px solid rgba(33, 208, 139, 0.2);
+      border-radius: 6px;
+      color: #9affd3;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .attribute-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .attribute-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 24px;
+      }
+    }
+
+    .attribute-card {
+      position: relative;
+      padding: 16px 18px;
+      background: rgba(9, 32, 46, 0.45);
+      border: 1px solid rgba(184, 255, 221, 0.08);
+      border-radius: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .attribute-card:hover {
+      background: rgba(12, 42, 60, 0.65);
+      border-color: rgba(33, 208, 139, 0.25);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .attribute-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .attribute-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .stat-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(33, 208, 139, 0.1);
+      color: #55efb0;
+      flex-shrink: 0;
+    }
+
+    .attribute-name {
+      display: block;
+      margin: 0;
+      color: #d1eae0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
     }
 
     .value-chip {
-      min-width: 39px;
-      padding: 4px 7px;
-      border: 1px solid rgba(79, 239, 157, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 28px;
+      padding: 2px 10px;
+      border: 1px solid rgba(33, 208, 139, 0.35);
       border-radius: 8px;
-      background: rgba(33, 208, 139, 0.12);
-      color: #8dffc5;
-      text-align: center;
-      font-size: 0.82rem;
-      font-weight: 700;
+      background: linear-gradient(135deg, rgba(33, 208, 139, 0.2) 0%, rgba(12, 159, 104, 0.25) 100%);
+      color: #a4ffd8;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: all 0.2s ease;
+    }
+
+    /* Modern Emerald Range Slider */
+    .range-wrap {
+      position: relative;
+      padding: 6px 0 2px;
     }
 
     .range-control {
       width: 100%;
-      height: 5px;
-      border-radius: 20px;
+      height: 6px;
+      border-radius: 999px;
       appearance: none;
       -webkit-appearance: none;
       outline: none;
       cursor: pointer;
       background: linear-gradient(to right, var(--emerald) 0%, var(--emerald) 50%, rgba(196, 255, 223, 0.16) 50%, rgba(196, 255, 223, 0.16) 100%);
+      transition: background 0.1s linear;
     }
 
     .range-control::-webkit-slider-thumb {
-      width: 18px;
-      height: 18px;
-      border: 3px solid #d8ffea;
-      border-radius: 50%;
       appearance: none;
       -webkit-appearance: none;
-      background: var(--emerald);
-      box-shadow: 0 0 0 4px rgba(33, 208, 139, 0.18);
+      width: 22px;
+      height: 22px;
+      border: 3px solid #f0fff8;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4ef2ab 0%, var(--emerald-dark) 100%);
+      box-shadow: 0 0 0 4px rgba(33, 208, 139, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4);
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .range-control::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 6px rgba(33, 208, 139, 0.35), 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .range-control::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.08);
+      box-shadow: 0 0 0 8px rgba(33, 208, 139, 0.45);
     }
 
     .range-control::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border: 3px solid #d8ffea;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f0fff8;
       border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 4px rgba(33, 208, 139, 0.18);
+      background: linear-gradient(135deg, #4ef2ab 0%, var(--emerald-dark) 100%);
+      box-shadow: 0 0 0 4px rgba(33, 208, 139, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4);
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(158, 184, 175, 0.45);
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-top: 4px;
+      user-select: none;
+    }
+
+    /* Actions Section */
+    .actions-wrap {
+      margin-top: 32px;
     }
 
     .action-btn {
-      min-height: 50px;
-      padding: 12px 20px;
-      border-radius: 13px;
+      min-height: 54px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      font-size: 1rem;
       font-weight: 700;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-    }
-
-    .action-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
     }
 
     .primary-btn {
-      border: 0;
-      box-shadow: 0 14px 26px rgba(33, 208, 139, 0.20);
+      color: #031810;
+      background: linear-gradient(135deg, #7affbf 0%, var(--emerald) 55%, var(--emerald-dark) 100%);
+      border: none;
+      box-shadow: 0 12px 28px rgba(33, 208, 139, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(33, 208, 139, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      filter: brightness(1.05);
+      color: #02120b;
+    }
+
+    .primary-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(33, 208, 139, 0.25);
     }
 
     .secondary-btn {
-      border: 1px solid rgba(206, 255, 227, 0.16);
+      color: #d1ede1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(184, 255, 221, 0.18);
+      backdrop-filter: blur(8px);
     }
 
+    .secondary-btn:hover {
+      background: rgba(33, 208, 139, 0.09);
+      border-color: rgba(33, 208, 139, 0.35);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .secondary-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Prediction Result Showcase */
+    /* Player Prediction Profile Result Showcase */
     .result-panel {
-      display: flex;
-      margin-top: 24px;
-      padding: 21px 23px;
-      border: 1px solid rgba(100, 255, 181, 0.25);
-      border-radius: 19px;
-      background: linear-gradient(100deg, rgba(20, 151, 99, 0.21), rgba(9, 54, 67, 0.53));
-      animation: result-in 0.45s ease-out both;
+      scroll-margin-top: 96px;
+      margin-top: 32px;
+      padding: 28px;
+      border: 1px solid rgba(33, 208, 139, 0.3);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(12, 40, 51, 0.78) 0%, rgba(4, 17, 29, 0.92) 100%);
+      box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        0 0 35px rgba(33, 208, 139, 0.12),
+        inset 0 1px 1px rgba(184, 255, 221, 0.22);
+      animation: result-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .rating-orb {
-      flex: 0 0 auto;
-      width: 86px;
-      height: 86px;
+    .profile-card-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(184, 255, 221, 0.1);
+    }
+
+    .profile-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(33, 208, 139, 0.12);
+      border: 1px solid rgba(33, 208, 139, 0.25);
+      color: #79f8c1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .scouting-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(184, 255, 221, 0.1);
+      color: #a7cfbe;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .profile-timestamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pulse-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse-glow 2s infinite;
+    }
+
+    /* Profile Deck Grid (Avatar + Details) */
+    .profile-deck-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .profile-deck-grid {
+        grid-template-columns: 220px 1fr;
+        gap: 22px;
+        align-items: stretch;
+      }
+    }
+
+    /* Left: Player Visual Card */
+    .player-visual-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 5px solid rgba(139, 255, 194, 0.20);
+      padding: 20px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(179, 255, 219, 0.16);
+      background: radial-gradient(circle at 50% 25%, rgba(33, 208, 139, 0.2) 0%, rgba(6, 26, 38, 0.85) 75%);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .avatar-aura {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 130px;
       border-radius: 50%;
-      color: #edfff4;
-      background: radial-gradient(circle at 32% 27%, #36dc99, #0c8c61);
-      box-shadow: 0 0 35px rgba(33, 208, 139, 0.22);
+      background: radial-gradient(circle, rgba(33, 208, 139, 0.25) 0%, transparent 70%);
+      filter: blur(16px);
+      pointer-events: none;
+    }
+
+    .player-avatar-stage {
+      position: relative;
+      z-index: 1;
+      width: 140px;
+      height: 140px;
+      margin: 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .contact-avatar-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .player-visual-card:hover .contact-avatar-svg {
+      transform: scale(1.04);
+    }
+
+    .avatar-tag-row {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-position-pill {
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #7cffbc 0%, #21d08b 100%);
+      color: #031810;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .avatar-tag-label {
+      color: #b9d8cb;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Right: Player Details Card */
+    .player-details-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(179, 255, 219, 0.12);
+      background: rgba(8, 30, 44, 0.5);
+    }
+
+    .details-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .details-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #79f8c1;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .details-role-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: rgba(33, 208, 139, 0.2);
+      border: 1px solid rgba(33, 208, 139, 0.4);
+      color: #8affcc;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .role-title {
+      color: #ffffff;
+    }
+
+    .profile-verified-icon {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(33, 208, 139, 0.1);
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .details-divider {
+      height: 1px;
+      background: rgba(184, 255, 221, 0.08);
+      margin: 16px 0;
+    }
+
+    /* Demographics 3-Card Grid */
+    .demographics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .demo-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(6, 24, 35, 0.65);
+      border: 1px solid rgba(184, 255, 221, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .demo-card:hover {
+      border-color: rgba(33, 208, 139, 0.3);
+      background: rgba(8, 32, 48, 0.8);
+    }
+
+    .demo-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .demo-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-unit {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #79f8c1;
+    }
+
+    .scouting-meta-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(33, 208, 139, 0.06);
+      border: 1px solid rgba(33, 208, 139, 0.15);
+      color: #b0dfcb;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .meta-icon {
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* Section 2: Player Attributes Display */
+    .profile-attributes-deck {
+      margin-top: 22px;
+      padding: 20px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(184, 255, 221, 0.12);
+      background: rgba(6, 24, 35, 0.55);
+    }
+
+    .attributes-deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(184, 255, 221, 0.06);
+    }
+
+    .deck-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #79f8c1;
+    }
+
+    .deck-count-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .attributes-deck-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .attributes-deck-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 12px;
+      }
+      .attributes-deck-grid.gk-attr-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .stat-pill-card {
+      padding: 12px 10px;
+      border-radius: 12px;
+      background: rgba(8, 30, 44, 0.7);
+      border: 1px solid rgba(184, 255, 221, 0.1);
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .stat-pill-card:hover {
+      border-color: rgba(33, 208, 139, 0.4);
+      background: rgba(12, 42, 60, 0.85);
+      transform: translateY(-2px);
+    }
+
+    .stat-abbr {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #79f8c1;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-full {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* Section 3: Overall Rating Showcase Deck */
+    .profile-rating-deck {
+      margin-top: 22px;
+      padding: 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(33, 208, 139, 0.35);
+      background: linear-gradient(135deg, rgba(20, 125, 85, 0.28) 0%, rgba(9, 44, 58, 0.65) 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .rating-hero-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .rating-hero-wrapper {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        gap: 26px;
+      }
+    }
+
+    .rating-orb {
+      position: relative;
+      flex: 0 0 auto;
+      width: 114px;
+      height: 114px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid rgba(144, 255, 200, 0.35);
+      border-radius: 50%;
+      color: #ffffff;
+      background: radial-gradient(circle at 35% 28%, #36dc99 0%, #10a26d 55%, #054830 100%);
+      box-shadow: 
+        0 0 35px rgba(33, 208, 139, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s ease;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .rating-orb:hover {
+      transform: scale(1.05);
     }
 
     .rating-number {
-      font-family: "Fraunces", serif;
-      font-size: 1.75rem;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 2.2rem;
       font-weight: 700;
       line-height: 1;
+      letter-spacing: -0.03em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .rating-label {
       margin-top: 3px;
-      font-size: 0.56rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
+      font-size: 0.52rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e2fff2;
+      opacity: 0.95;
+      text-align: center;
+      line-height: 1.15;
+      max-width: 68px;
+      word-break: normal;
+      white-space: normal;
+      display: block;
     }
 
-    .hidden-panel { display: none; }
+    .rating-assessment-block {
+      flex: 1;
+    }
+
+    .rating-label-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #79f8c1;
+      text-transform: uppercase;
+    }
+
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(33, 208, 139, 0.18);
+      border: 1px solid rgba(33, 208, 139, 0.35);
+      color: #a4ffd8;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .rating-profile-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 6px 0 8px;
+    }
+
+    .result-summary {
+      color: #c4ecd8;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .result-summary strong {
+      color: #ffffff;
+      background: rgba(33, 208, 139, 0.25);
+      padding: 1px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(33, 208, 139, 0.3);
+      font-size: 1rem;
+    }
+
+    /* Awaiting state when no prediction yet */
+    .profile-awaiting-state {
+      padding: 24px 16px;
+    }
+
+    .awaiting-orb {
+      opacity: 0.75;
+      border-style: dashed;
+      background: radial-gradient(circle at 35% 28%, #1f7754 0%, #0a4f36 55%, #042419 100%);
+    }
+
+    /* Hidden Utility */
+    .hidden-panel {
+      display: none !important;
+    }
+
+    /* Footer */
+    .footer-wrap {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(179, 255, 219, 0.08);
+      text-align: center;
+    }
 
     .footer-note {
-      color: rgba(208, 243, 226, 0.55);
-      font-size: 0.76rem;
+      color: rgba(208, 243, 226, 0.65);
+      font-size: 0.82rem;
+      margin-bottom: 6px;
     }
 
+    .footer-credits {
+      color: rgba(158, 184, 175, 0.45);
+      font-size: 0.74rem;
+    }
+
+    /* Accessible Focus States */
     button:focus-visible,
     input:focus-visible,
     select:focus-visible {
-      outline: 3px solid rgba(116, 255, 189, 0.55);
+      outline: 3px solid rgba(33, 208, 139, 0.75);
       outline-offset: 3px;
     }
 
+    /* Animations */
     @keyframes rise-in {
-      from { opacity: 0; transform: translateY(17px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     @keyframes result-in {
-      from { opacity: 0; transform: translateY(12px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
-    @keyframes pulse {
-      50% { opacity: 0.45; box-shadow: 0 0 0 8px rgba(33, 208, 139, 0.03); }
+    @keyframes pulse-glow {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 10px var(--emerald);
+      }
+      50% {
+        opacity: 0.5;
+        box-shadow: 0 0 4px var(--emerald);
+      }
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(0.8);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 767px) {
+      .app-shell {
+        padding: 16px 14px 40px;
+      }
+      .glass-nav {
+        padding: 12px 20px;
+        top: 10px;
+      }
+      .hero-section {
+        padding: 0 20px;
+      }
+      .predictor-header {
+        padding: 22px 20px 18px;
+      }
+      .predictor-body {
+        padding: 22px 20px 28px;
+      }
+      .attribute-panel {
+        padding: 20px 16px;
+      }
+      .rating-orb {
+        width: 110px;
+        height: 110px;
+        padding: 8px 6px;
+      }
+      .rating-number {
+        font-size: 2.1rem;
+      }
+      .rating-label {
+        font-size: 0.5rem;
+        max-width: 64px;
+        line-height: 1.1;
+      }
     }
 
     @media (max-width: 575px) {
-      .app-shell { padding: 20px 13px 34px; }
-      .predictor-header, .predictor-body { padding-left: 19px; padding-right: 19px; }
-      .brand-title { font-size: 1.25rem; }
-      .result-panel { align-items: flex-start; }
+      .result-panel {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 18px;
+        padding: 22px 18px;
+      }
+      .rating-orb {
+        margin: 0 auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
-  </head>
+ </head>
  <body data-template-id="__page-root">
+  <!-- Subtle Football Pitch Ambient Geometry -->
+  <div class="pitch-ambient" aria-hidden="true">
+    <div class="tactical-grid"></div>
+    <svg class="pitch-svg" viewBox="0 0 800 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Pitch Outline -->
+      <rect x="40" y="40" width="720" height="920" rx="30" stroke="#21d08b" stroke-width="2"/>
+      <!-- Halfway Line -->
+      <line x1="40" y1="500" x2="760" y2="500" stroke="#21d08b" stroke-width="2"/>
+      <!-- Center Circle -->
+      <circle cx="400" cy="500" r="120" stroke="#21d08b" stroke-width="2"/>
+      <circle cx="400" cy="500" r="4" fill="#21d08b"/>
+      <!-- Penalty Box Top -->
+      <rect x="180" y="40" width="440" height="240" stroke="#21d08b" stroke-width="2"/>
+      <rect x="280" y="40" width="240" height="100" stroke="#21d08b" stroke-width="2"/>
+      <path d="M 290 280 A 110 110 0 0 0 510 280" stroke="#21d08b" stroke-width="2"/>
+      <!-- Corner Arcs -->
+      <path d="M 40 70 A 30 30 0 0 0 70 40" stroke="#21d08b" stroke-width="2"/>
+      <path d="M 730 40 A 30 30 0 0 0 760 70" stroke="#21d08b" stroke-width="2"/>
+    </svg>
+    <svg class="pitch-svg-bottom" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="400" cy="400" r="280" stroke="#15825a" stroke-width="2" stroke-dasharray="10 10"/>
+      <circle cx="400" cy="400" r="160" stroke="#15825a" stroke-width="2"/>
+      <circle cx="400" cy="400" r="6" fill="#21d08b"/>
+    </svg>
+  </div>
+
   <div class="app-shell">
-   <div class="pitch-lines" aria-hidden="true"></div>
-   <header class="dashboard-wrap d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
-    <div class="d-flex align-items-center gap-3 hero-copy">
-     <div class="brand-mark" aria-hidden="true"><i data-lucide="shield-check" width="23" height="23"></i>
+   <!-- Header / Navbar -->
+   <header class="dashboard-wrap">
+    <nav class="glass-nav">
+     <div class="d-flex align-items-center gap-3">
+      <div class="brand-mark" aria-hidden="true">
+       <i data-lucide="shield-check" width="24" height="24"></i>
+      </div>
+      <div>
+       <div data-template-id="brand-name" class="brand-title">
+        FootballIQ<span class="brand-dot">•</span>
+       </div>
+       <div data-template-id="brand-tagline" class="brand-tagline">
+        AI Player Intelligence
+       </div>
+      </div>
      </div>
-     <div>
-      <div data-template-id="brand-name" class="canva-text brand-title fw-bold fs-4 lh-1">FootballIQ</div>
-      <div data-template-id="brand-tagline" class="canva-text mt-1 small" style="color:#98b6aa;">AI player intelligence</div>
+     <div class="nav-badge-group">
+      <div data-template-id="ai-status" class="status-pill">
+       <span class="status-dot" aria-hidden="true"></span>
+       <span>Engine Online</span>
+      </div>
      </div>
-    </div>
-    <div data-template-id="ai-status" class="canva-tag status-pill"><span class="status-dot" aria-hidden="true"></span> <span></span>
-    </div>
+    </nav>
    </header>
+
    <main class="dashboard-wrap">
-    <section class="hero-copy mt-5" aria-labelledby="page-title">
-     <div data-template-id="hero-eyebrow" class="canva-text section-kicker">FootballIQ / Player Lab</div>
-     <h1 data-template-id="page-title" class="canva-text mt-2 mb-2 fw-bold" style="font-family:Fraunces,serif;">AI Player Overall Rating Predictor</h1>
-     <p data-template-id="page-description" class="canva-text mb-0" style="max-width:620px;color:#b6d2c5;">Build a complete player profile and let FootballIQ estimate the rating your talent deserves.</p>
+    <!-- Hero / Page Introduction -->
+    <section class="hero-section" aria-labelledby="page-title">
+     <div data-template-id="hero-eyebrow" class="section-kicker">
+      <i data-lucide="activity" width="14" height="14"></i>
+      <span>FootballIQ / Player Lab</span>
+     </div>
+     <h1 id="page-title" data-template-id="page-title" class="hero-title">
+      AI Player <span class="highlight-text">Overall Rating</span> Predictor
+     </h1>
+     <p data-template-id="page-description" class="hero-description">
+      Build a complete player profile and let FootballIQ estimate the rating your talent deserves.
+     </p>
     </section>
-    <section data-template-id="predictor-card" class="canva-card glass-card" aria-labelledby="predictor-title">
+
+    <!-- Main Prediction Interface Card -->
+    <section data-template-id="predictor-card" class="glass-card" aria-labelledby="predictor-title">
      <div class="predictor-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
       <div>
-       <div data-template-id="form-kicker" class="canva-text section-kicker">Prediction workspace</div>
-       <h2 data-template-id="predictor-title" class="canva-text mb-0 mt-1 fw-bold fs-4">Create your player profile</h2>
+       <div data-template-id="form-kicker" class="section-kicker">
+        <i data-lucide="sliders" width="13" height="13"></i>
+        <span>Prediction Workspace</span>
+       </div>
+       <h2 id="predictor-title" data-template-id="predictor-title" class="fs-4 fw-bold mt-2 mb-0 text-white">
+        Create Your Player Profile
+       </h2>
       </div>
-      <div class="d-flex align-items-center gap-2" style="color:#83f1bb;"><i data-lucide="brain-circuit" width="21" height="21" aria-hidden="true"></i> <span data-template-id="model-label" class="canva-text small fw-semibold">AI rating engine</span>
+      <div class="engine-indicator">
+       <i data-lucide="brain-circuit" width="18" height="18" class="text-emerald-400" aria-hidden="true"></i>
+       <span data-template-id="model-label" class="fw-semibold">AI Rating Engine</span>
       </div>
      </div>
+
      <div class="predictor-body">
-      <form id="predictor-form" action="/" method="POST">
+      <form id="predictor-form" action="/#result-panel" method="POST">
+       <!-- Player Information Section -->
+       <div class="input-section-title">
+        <i data-lucide="user-check" width="16" height="16"></i>
+        <span>Player Demographics &amp; Core Data</span>
+       </div>
+
        <div class="row g-3">
+        <!-- Position Selector -->
         <div class="col-12">
-         <div class="input-card"><label data-template-id="position-label" class="canva-text" for="position">Player position</label>
-          <div class="d-flex align-items-center gap-2"><i data-lucide="map-pin" width="18" height="18" style="color:#6ce6a5;" aria-hidden="true"></i> <select id="position" name="position" class="select-control" aria-describedby="position-help"> <option value="ST" {% if position == 'ST' %}selected{% endif %}>ST — Striker</option> <option value="GK" {% if position == 'GK' %}selected{% endif %}>GK — Goalkeeper</option> <option value="CB" {% if position == 'CB' %}selected{% endif %}>CB — Centre Back</option> <option value="LB" {% if position == 'LB' %}selected{% endif %}>LB — Left Back</option> <option value="RB" {% if position == 'RB' %}selected{% endif %}>RB — Right Back</option> <option value="CDM" {% if position == 'CDM' %}selected{% endif %}>CDM — Defensive Midfielder</option> <option value="CM" {% if position == 'CM' %}selected{% endif %}>CM — Central Midfielder</option> <option value="CAM" {% if position == 'CAM' %}selected{% endif %}>CAM — Attacking Midfielder</option> <option value="LM" {% if position == 'LM' %}selected{% endif %}>LM — Left Midfielder</option> <option value="RM" {% if position == 'RM' %}selected{% endif %}>RM — Right Midfielder</option> <option value="LW" {% if position == 'LW' %}selected{% endif %}>LW — Left Winger</option> <option value="RW" {% if position == 'RW' %}selected{% endif %}>RW — Right Winger</option> <option value="CF" {% if position == 'CF' %}selected{% endif %}>CF — Centre Forward</option> <option value="LWB" {% if position == 'LWB' %}selected{% endif %}>LWB — Left Wing Back</option> <option value="RWB" {% if position == 'RWB' %}selected{% endif %}>RWB — Right Wing Back</option> </select>
-          </div><span id="position-help" class="visually-hidden">Choose the player position to load the correct attribute profile.</span>
+         <div class="input-card">
+          <label data-template-id="position-label" for="position">
+           <span>Player Position</span>
+           <span class="unit-badge">Tactical</span>
+          </label>
+          <div class="input-control-wrap">
+           <div class="input-icon-wrap" aria-hidden="true">
+            <i data-lucide="map-pin" width="18" height="18"></i>
+           </div>
+           <select id="position" name="position" class="select-control" aria-describedby="position-help">
+            <option value="ST" {% if position == 'ST' %}selected{% endif %}>ST — Striker</option>
+            <option value="GK" {% if position == 'GK' %}selected{% endif %}>GK — Goalkeeper</option>
+            <option value="CB" {% if position == 'CB' %}selected{% endif %}>CB — Centre Back</option>
+            <option value="LB" {% if position == 'LB' %}selected{% endif %}>LB — Left Back</option>
+            <option value="RB" {% if position == 'RB' %}selected{% endif %}>RB — Right Back</option>
+            <option value="CDM" {% if position == 'CDM' %}selected{% endif %}>CDM — Defensive Midfielder</option>
+            <option value="CM" {% if position == 'CM' %}selected{% endif %}>CM — Central Midfielder</option>
+            <option value="CAM" {% if position == 'CAM' %}selected{% endif %}>CAM — Attacking Midfielder</option>
+            <option value="LM" {% if position == 'LM' %}selected{% endif %}>LM — Left Midfielder</option>
+            <option value="RM" {% if position == 'RM' %}selected{% endif %}>RM — Right Midfielder</option>
+            <option value="LW" {% if position == 'LW' %}selected{% endif %}>LW — Left Winger</option>
+            <option value="RW" {% if position == 'RW' %}selected{% endif %}>RW — Right Winger</option>
+            <option value="CF" {% if position == 'CF' %}selected{% endif %}>CF — Centre Forward</option>
+            <option value="LWB" {% if position == 'LWB' %}selected{% endif %}>LWB — Left Wing Back</option>
+            <option value="RWB" {% if position == 'RWB' %}selected{% endif %}>RWB — Right Wing Back</option>
+           </select>
+          </div>
+          <span id="position-help" class="visually-hidden">Choose the player position to load the correct attribute profile.</span>
          </div>
         </div>
-        <div class="col-md-4">
-         <div class="input-card"><label data-template-id="age-label" class="canva-text" for="age">Age</label> <input id="age" name="age" class="number-control" type="number" min="16" max="45" value="{{ age|default(24) }}">
+
+        <!-- Age Input -->
+        <div class="col-12 col-sm-4">
+         <div class="input-card">
+          <label data-template-id="age-label" for="age">
+           <span>Age</span>
+           <span class="unit-badge">16-45 yrs</span>
+          </label>
+          <div class="input-control-wrap">
+           <div class="input-icon-wrap" aria-hidden="true">
+            <i data-lucide="calendar" width="17" height="17"></i>
+           </div>
+           <input id="age" name="age" class="number-control" type="number" min="16" max="45" value="{{ age|default(24) }}" required>
+          </div>
          </div>
         </div>
-        <div class="col-md-4">
-         <div class="input-card"><label data-template-id="height-label" class="canva-text" for="height">Height (cm)</label> <input id="height" name="height" class="number-control" type="number" min="150" max="220" value="{{ height|default(180) }}">
+
+        <!-- Height Input -->
+        <div class="col-12 col-sm-4">
+         <div class="input-card">
+          <label data-template-id="height-label" for="height">
+           <span>Height</span>
+           <span class="unit-badge">cm</span>
+          </label>
+          <div class="input-control-wrap">
+           <div class="input-icon-wrap" aria-hidden="true">
+            <i data-lucide="ruler" width="17" height="17"></i>
+           </div>
+           <input id="height" name="height" class="number-control" type="number" min="150" max="220" value="{{ height|default(180) }}" required>
+          </div>
          </div>
         </div>
-        <div class="col-md-4">
-         <div class="input-card"><label data-template-id="weight-label" class="canva-text" for="weight">Weight (kg)</label> <input id="weight" name="weight" class="number-control" type="number" min="45" max="130" value="{{ weight|default(75) }}">
+
+        <!-- Weight Input -->
+        <div class="col-12 col-sm-4">
+         <div class="input-card">
+          <label data-template-id="weight-label" for="weight">
+           <span>Weight</span>
+           <span class="unit-badge">kg</span>
+          </label>
+          <div class="input-control-wrap">
+           <div class="input-icon-wrap" aria-hidden="true">
+            <i data-lucide="scale" width="17" height="17"></i>
+           </div>
+           <input id="weight" name="weight" class="number-control" type="number" min="45" max="130" value="{{ weight|default(75) }}" required>
+          </div>
          </div>
         </div>
        </div>
+
+       <!-- Outfield Attribute Panel -->
        <div id="outfield-panel" class="attribute-panel">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-         <h3 data-template-id="outfield-heading" class="canva-text fs-6 mb-0 fw-bold">Outfield Attributes</h3><i data-lucide="goal" width="20" height="20" style="color:#5eeaa3;" aria-hidden="true"></i>
+        <div class="attribute-panel-header">
+         <div class="attribute-panel-title">
+          <i data-lucide="goal" width="22" height="22" class="text-emerald-400" aria-hidden="true"></i>
+          <h3 data-template-id="outfield-heading" class="fs-6 mb-0 fw-bold">Outfield Attributes</h3>
+         </div>
+         <div class="attribute-counter-badge">
+          <i data-lucide="sparkles" width="13" height="13"></i>
+          <span>6 Core Attributes</span>
+         </div>
         </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Pace<label data-template-id="pace-label" class="canva-text attribute-name" for="pace"></label><output id="pace-value" class="value-chip">{{ pace|default(78) }}</output>
-         </div><input id="pace" name="pace" class="range-control" type="range" min="1" max="99" value="{{ pace|default(78) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Shooting<label data-template-id="shooting-label" class="canva-text attribute-name" for="shooting"></label><output id="shooting-value" class="value-chip">{{ shooting|default(76) }}</output>
-         </div><input id="shooting" name="shooting" class="range-control" type="range" min="1" max="99" value="{{ shooting|default(76) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Passing<label data-template-id="passing-label" class="canva-text attribute-name" for="passing"></label><output id="passing-value" class="value-chip">{{ passing|default(74) }}</output>
-         </div><input id="passing" name="passing" class="range-control" type="range" min="1" max="99" value="{{ passing|default(74) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Dribbling<label data-template-id="dribbling-label" class="canva-text attribute-name" for="dribbling"></label><output id="dribbling-value" class="value-chip">{{ dribbling|default(79) }}</output>
-         </div><input id="dribbling" name="dribbling" class="range-control" type="range" min="1" max="99" value="{{ dribbling|default(79) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Defending<label data-template-id="defending-label" class="canva-text attribute-name" for="defending"></label><output id="defending-value" class="value-chip">{{ defending|default(52) }}</output>
-         </div><input id="defending" name="defending" class="range-control" type="range" min="1" max="99" value="{{ defending|default(52) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Physicality<label data-template-id="physicality-label" class="canva-text attribute-name" for="physicality"></label><output id="physicality-value" class="value-chip">{{ physicality|default(73) }}</output>
-         </div><input id="physicality" name="physicality" class="range-control" type="range" min="1" max="99" value="{{ physicality|default(73) }}">
+
+        <div class="attribute-grid">
+         <!-- Pace -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="zap" width="15" height="15"></i>
+            </div>
+            <label data-template-id="pace-label" class="attribute-name" for="pace">Pace</label>
+           </div>
+           <output id="pace-value" class="value-chip">{{ pace|default(78) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="pace" name="pace" class="range-control" type="range" min="1" max="99" value="{{ pace|default(78) }}" aria-label="Pace rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Shooting -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="crosshair" width="15" height="15"></i>
+            </div>
+            <label data-template-id="shooting-label" class="attribute-name" for="shooting">Shooting</label>
+           </div>
+           <output id="shooting-value" class="value-chip">{{ shooting|default(76) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="shooting" name="shooting" class="range-control" type="range" min="1" max="99" value="{{ shooting|default(76) }}" aria-label="Shooting rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Passing -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="share-2" width="15" height="15"></i>
+            </div>
+            <label data-template-id="passing-label" class="attribute-name" for="passing">Passing</label>
+           </div>
+           <output id="passing-value" class="value-chip">{{ passing|default(74) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="passing" name="passing" class="range-control" type="range" min="1" max="99" value="{{ passing|default(74) }}" aria-label="Passing rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Dribbling -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="flame" width="15" height="15"></i>
+            </div>
+            <label data-template-id="dribbling-label" class="attribute-name" for="dribbling">Dribbling</label>
+           </div>
+           <output id="dribbling-value" class="value-chip">{{ dribbling|default(79) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="dribbling" name="dribbling" class="range-control" type="range" min="1" max="99" value="{{ dribbling|default(79) }}" aria-label="Dribbling rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Defending -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="shield" width="15" height="15"></i>
+            </div>
+            <label data-template-id="defending-label" class="attribute-name" for="defending">Defending</label>
+           </div>
+           <output id="defending-value" class="value-chip">{{ defending|default(52) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="defending" name="defending" class="range-control" type="range" min="1" max="99" value="{{ defending|default(52) }}" aria-label="Defending rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Physicality -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="dumbbell" width="15" height="15"></i>
+            </div>
+            <label data-template-id="physicality-label" class="attribute-name" for="physicality">Physicality</label>
+           </div>
+           <output id="physicality-value" class="value-chip">{{ physicality|default(73) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="physicality" name="physicality" class="range-control" type="range" min="1" max="99" value="{{ physicality|default(73) }}" aria-label="Physicality rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
         </div>
        </div>
+
+       <!-- Goalkeeper Attribute Panel -->
        <div id="goalkeeper-panel" class="attribute-panel hidden-panel">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-         <h3 data-template-id="goalkeeper-heading" class="canva-text fs-6 mb-0 fw-bold">GK Attributes</h3><i data-lucide="hand" width="20" height="20" style="color:#5eeaa3;" aria-hidden="true"></i>
+        <div class="attribute-panel-header">
+         <div class="attribute-panel-title">
+          <i data-lucide="hand" width="22" height="22" class="text-emerald-400" aria-hidden="true"></i>
+          <h3 data-template-id="goalkeeper-heading" class="fs-6 mb-0 fw-bold">GK Attributes</h3>
+         </div>
+         <div class="attribute-counter-badge">
+          <i data-lucide="shield-check" width="13" height="13"></i>
+          <span>5 Goalkeeper Stats</span>
+         </div>
         </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Diving<label data-template-id="diving-label" class="canva-text attribute-name" for="diving"></label><output id="diving-value" class="value-chip">{{ diving|default(78) }}</output>
-         </div><input id="diving" name="diving" class="range-control" type="range" min="1" max="99" value="{{ diving|default(78) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Handling<label data-template-id="handling-label" class="canva-text attribute-name" for="handling"></label><output id="handling-value" class="value-chip">{{ handling|default(75) }}</output>
-         </div><input id="handling" name="handling" class="range-control" type="range" min="1" max="99" value="{{ handling|default(75) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Kicking<label data-template-id="kicking-label" class="canva-text attribute-name" for="kicking"></label><output id="kicking-value" class="value-chip">{{ kicking|default(72) }}</output>
-         </div><input id="kicking" name="kicking" class="range-control" type="range" min="1" max="99" value="{{ kicking|default(72) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Reflexes<label data-template-id="reflexes-label" class="canva-text attribute-name" for="reflexes"></label><output id="reflexes-value" class="value-chip">{{ reflexes|default(81) }}</output>
-         </div><input id="reflexes" name="reflexes" class="range-control" type="range" min="1" max="99" value="{{ reflexes|default(81) }}">
-        </div>
-        <div class="attribute-row">
-         <div class="d-flex justify-content-between align-items-center">Positioning<label data-template-id="gkpositioning-label" class="canva-text attribute-name" for="gkpositioning"></label><output id="gkpositioning-value" class="value-chip">{{ gkpositioning|default(77) }}</output>
-         </div><input id="gkpositioning" name="gkpositioning" class="range-control" type="range" min="1" max="99" value="{{ gkpositioning|default(77) }}">
+
+        <div class="attribute-grid">
+         <!-- Diving -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="shield" width="15" height="15"></i>
+            </div>
+            <label data-template-id="diving-label" class="attribute-name" for="diving">Diving</label>
+           </div>
+           <output id="diving-value" class="value-chip">{{ diving|default(78) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="diving" name="diving" class="range-control" type="range" min="1" max="99" value="{{ diving|default(78) }}" aria-label="Goalkeeper Diving rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Handling -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="hand" width="15" height="15"></i>
+            </div>
+            <label data-template-id="handling-label" class="attribute-name" for="handling">Handling</label>
+           </div>
+           <output id="handling-value" class="value-chip">{{ handling|default(75) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="handling" name="handling" class="range-control" type="range" min="1" max="99" value="{{ handling|default(75) }}" aria-label="Goalkeeper Handling rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Kicking -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="move-up-right" width="15" height="15"></i>
+            </div>
+            <label data-template-id="kicking-label" class="attribute-name" for="kicking">Kicking</label>
+           </div>
+           <output id="kicking-value" class="value-chip">{{ kicking|default(72) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="kicking" name="kicking" class="range-control" type="range" min="1" max="99" value="{{ kicking|default(72) }}" aria-label="Goalkeeper Kicking rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- Reflexes -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="gauge" width="15" height="15"></i>
+            </div>
+            <label data-template-id="reflexes-label" class="attribute-name" for="reflexes">Reflexes</label>
+           </div>
+           <output id="reflexes-value" class="value-chip">{{ reflexes|default(81) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="reflexes" name="reflexes" class="range-control" type="range" min="1" max="99" value="{{ reflexes|default(81) }}" aria-label="Goalkeeper Reflexes rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
+
+         <!-- GK Positioning -->
+         <div class="attribute-card">
+          <div class="attribute-card-header">
+           <div class="attribute-meta">
+            <div class="stat-icon" aria-hidden="true">
+             <i data-lucide="compass" width="15" height="15"></i>
+            </div>
+            <label data-template-id="gkpositioning-label" class="attribute-name" for="gkpositioning">Positioning</label>
+           </div>
+           <output id="gkpositioning-value" class="value-chip">{{ gkpositioning|default(77) }}</output>
+          </div>
+          <div class="range-wrap">
+           <input id="gkpositioning" name="gkpositioning" class="range-control" type="range" min="1" max="99" value="{{ gkpositioning|default(77) }}" aria-label="Goalkeeper Positioning rating">
+           <div class="range-bounds"><span>1</span><span>99</span></div>
+          </div>
+         </div>
         </div>
        </div>
-       <div class="row g-3 mt-2">
-        <div class="col-sm-7"><button data-template-id="predict-button" class="canva-button action-btn primary-btn w-100" type="submit"> <i data-lucide="sparkles" width="19" height="19" class="me-2" aria-hidden="true"></i> <span></span> </button>
-        </div>
-        <div class="col-sm-5"><button data-template-id="reset-button" class="canva-button action-btn secondary-btn w-100" type="button"> <i data-lucide="rotate-ccw" width="18" height="18" class="me-2" aria-hidden="true"></i> <span></span> </button>
+
+       <!-- Action Buttons -->
+       <div class="actions-wrap">
+        <div class="row g-3">
+         <div class="col-12 col-sm-7 col-md-8">
+          <button id="predict-button" data-template-id="predict-button" class="action-btn primary-btn w-100" type="submit">
+            <i data-lucide="sparkles" width="20" height="20" aria-hidden="true"></i>
+            <span>Predict Overall Rating</span>
+          </button>
+         </div>
+         <div class="col-12 col-sm-5 col-md-4">
+          <button id="reset-button" data-template-id="reset-button" class="action-btn secondary-btn w-100" type="button">
+           <i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i>
+           <span>Reset Profile</span>
+          </button>
+         </div>
         </div>
        </div>
+
+       <!-- Prediction Result Section -->
        <section id="result-panel"
-         class="result-panel gap-3 align-items-center"
+         class="result-panel {% if prediction is not none %}has-prediction{% endif %}"
          aria-live="polite"
          aria-labelledby="result-heading">
-        <div class="rating-orb">
-            <span id="rating-number" class="rating-number">
-            {% if prediction is not none %}
-                {{ prediction }}
-            {% endif %}
-            </span>
-            <span data-template-id="rating-orb-label"
-              class="canva-text rating-label">
-                Overall Rating
-            </span>
+        {% if prediction is not none %}
+        <!-- Header Bar of Player Profile -->
+        <div class="profile-card-topbar">
+         <div class="d-flex align-items-center gap-2">
+          <span data-template-id="result-kicker" class="profile-badge-pill">
+           <i data-lucide="shield" width="13" height="13"></i>
+           <span>Player Prediction Profile</span>
+          </span>
+          <span class="scouting-tag">
+           <i data-lucide="sparkles" width="12" height="12"></i>
+           <span>AI Scouting Report</span>
+          </span>
+         </div>
+         <div class="profile-timestamp">
+          <span class="pulse-indicator"></span>
+          <span>Profile Generated</span>
+         </div>
         </div>
-        <div>
-            <div data-template-id="result-kicker"
-                class="canva-text section-kicker mb-1">
-                Prediction Result
+
+        <!-- Upper Deck: Player Visual + Details -->
+        <div class="profile-deck-grid">
+         <!-- Left: Player Visual Container -->
+         <div class="player-visual-card">
+          <div class="avatar-aura" aria-hidden="true"></div>
+          <div class="player-avatar-stage">
+           <!-- Modern Contact-Style Person Silhouette Profile Avatar -->
+           <svg class="contact-avatar-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Player Profile Photo Placeholder">
+            <defs>
+             <!-- Outer Ring Gradient -->
+             <linearGradient id="avatarBorder" x1="20" y1="15" x2="180" y2="190" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7cffbc" stop-opacity="0.8"/>
+              <stop offset="50%" stop-color="#21d08b" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#0c9f68" stop-opacity="0.7"/>
+             </linearGradient>
+
+             <!-- Dark Navy Radial Background -->
+             <radialGradient id="avatarBg" cx="50%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#0e3a50"/>
+              <stop offset="55%" stop-color="#061c28"/>
+              <stop offset="100%" stop-color="#031018"/>
+             </radialGradient>
+
+             <!-- Subtle Emerald Person Silhouette Gradient -->
+             <linearGradient id="contactSilhouette" x1="100" y1="36" x2="100" y2="195" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8affcc"/>
+              <stop offset="40%" stop-color="#30d794"/>
+              <stop offset="100%" stop-color="#0e8854"/>
+             </linearGradient>
+
+             <!-- Soft Glow Filter -->
+             <filter id="avatarSoftGlow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#21d08b" flood-opacity="0.25"/>
+             </filter>
+
+             <!-- Circular Clip Path -->
+             <clipPath id="avatarCircleClip">
+              <circle cx="100" cy="100" r="92"/>
+             </clipPath>
+            </defs>
+
+            <!-- Circular Avatar Container with Emerald Border & Soft Glow -->
+            <circle cx="100" cy="100" r="93" fill="url(#avatarBg)" stroke="url(#avatarBorder)" stroke-width="2.5" filter="url(#avatarSoftGlow)"/>
+
+            <!-- Clean Human Silhouette: Head and Contoured Shoulders -->
+            <g clip-path="url(#avatarCircleClip)">
+             <!-- Head -->
+             <circle cx="100" cy="70" r="33" fill="url(#contactSilhouette)"/>
+             <!-- Contoured Torso & Shoulders -->
+             <path d="M22 195 C25 142, 63 116, 100 116 C137 116, 175 142, 178 195 Z" fill="url(#contactSilhouette)"/>
+            </g>
+           </svg>
+          </div>
+
+          <!-- Tactical Badge on Visual -->
+          <div class="avatar-tag-row">
+           <span class="avatar-position-pill">{{ position }}</span>
+           <span class="avatar-tag-label">
+            {% if position == 'ST' %}STRIKER
+            {% elif position == 'GK' %}GOALKEEPER
+            {% elif position == 'CB' %}CENTRE BACK
+            {% elif position == 'LB' %}LEFT BACK
+            {% elif position == 'RB' %}RIGHT BACK
+            {% elif position == 'CDM' %}DEFENSIVE MID
+            {% elif position == 'CM' %}CENTRAL MID
+            {% elif position == 'CAM' %}ATTACKING MID
+            {% elif position == 'LM' %}LEFT MID
+            {% elif position == 'RM' %}RIGHT MID
+            {% elif position == 'LW' %}LEFT WINGER
+            {% elif position == 'RW' %}RIGHT WINGER
+            {% elif position == 'CF' %}CENTRE FORWARD
+            {% elif position == 'LWB' %}LEFT WING BACK
+            {% elif position == 'RWB' %}RIGHT WING BACK
+            {% else %}{{ position }}{% endif %}
+           </span>
+          </div>
+         </div>
+
+         <!-- Right: Player Profile Information -->
+         <div class="player-details-card">
+          <div class="details-header-row">
+           <div>
+            <span class="details-eyebrow">TACTICAL POSITION</span>
+            <h4 class="details-role-name">
+             <span class="role-badge">{{ position }}</span>
+             <span class="role-title">
+              {% if position == 'ST' %}Striker
+              {% elif position == 'GK' %}Goalkeeper
+              {% elif position == 'CB' %}Centre Back
+              {% elif position == 'LB' %}Left Back
+              {% elif position == 'RB' %}Right Back
+              {% elif position == 'CDM' %}Defensive Midfielder
+              {% elif position == 'CM' %}Central Midfielder
+              {% elif position == 'CAM' %}Attacking Midfielder
+              {% elif position == 'LM' %}Left Midfielder
+              {% elif position == 'RM' %}Right Midfielder
+              {% elif position == 'LW' %}Left Winger
+              {% elif position == 'RW' %}Right Winger
+              {% elif position == 'CF' %}Centre Forward
+              {% elif position == 'LWB' %}Left Wing Back
+              {% elif position == 'RWB' %}Right Wing Back
+              {% else %}{{ position }}{% endif %}
+             </span>
+            </h4>
+           </div>
+           <div class="profile-verified-icon">
+            <i data-lucide="user-check" width="20" height="20"></i>
+           </div>
+          </div>
+
+          <div class="details-divider"></div>
+
+          <!-- Demographics Stats Grid -->
+          <div class="demographics-grid">
+           <div class="demo-card">
+            <div class="demo-label">
+             <i data-lucide="calendar" width="13" height="13"></i>
+             <span>Age</span>
             </div>
-            <h3 id="result-heading"
-                data-template-id="result-heading"
-                class="canva-text fs-5 mb-1 fw-bold">
-                    AI Predicted Overall Rating
-            </h3>
-            <p id="result-summary"
-                class="mb-0 small"
-                style="color:#c4e9d7;">
-                {% if prediction %}
-                    The AI model predicts an overall player rating of
-                    <strong>{{ prediction }}</strong>.
-                {% else %}
-                    The AI model will display the predicted overall player rating here after you submit the form.
-                {% endif %}
-            </p>
+            <div class="demo-value">{{ age }} <span class="demo-unit">yrs</span></div>
+           </div>
+
+           <div class="demo-card">
+            <div class="demo-label">
+             <i data-lucide="ruler" width="13" height="13"></i>
+             <span>Height</span>
+            </div>
+            <div class="demo-value">{{ height }} <span class="demo-unit">cm</span></div>
+           </div>
+
+           <div class="demo-card">
+            <div class="demo-label">
+             <i data-lucide="scale" width="13" height="13"></i>
+             <span>Weight</span>
+            </div>
+            <div class="demo-value">{{ weight }} <span class="demo-unit">kg</span></div>
+           </div>
+          </div>
+
+          <!-- Scouting Profile Meta Note -->
+          <div class="scouting-meta-card">
+           <div class="meta-icon"><i data-lucide="cpu" width="14" height="14"></i></div>
+           <div class="meta-text">
+            Physical profile assessed for <strong>{{ position }}</strong> tactical role.
+           </div>
+          </div>
+         </div>
         </div>
+
+        <!-- Section 2: Player Attributes Display -->
+        <div class="profile-attributes-deck">
+         <div class="attributes-deck-header">
+          <div class="d-flex align-items-center gap-2">
+           <i data-lucide="activity" width="16" height="16" class="text-emerald-400"></i>
+           <span class="deck-title">
+            {% if position == 'GK' %}Goalkeeper Key Attributes{% else %}Outfield Performance Attributes{% endif %}
+           </span>
+          </div>
+          <span class="deck-count-pill">
+           {% if position == 'GK' %}5 GK Metrics{% else %}6 Core Stats{% endif %}
+          </span>
+         </div>
+
+         <div class="attributes-deck-grid {% if position == 'GK' %}gk-attr-grid{% endif %}">
+          {% if position == 'GK' %}
+           <!-- DIV -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">DIV</div>
+            <div class="stat-num">{{ diving|default(78) }}</div>
+            <div class="stat-full">Diving</div>
+           </div>
+           <!-- HAN -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">HAN</div>
+            <div class="stat-num">{{ handling|default(75) }}</div>
+            <div class="stat-full">Handling</div>
+           </div>
+           <!-- KIC -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">KIC</div>
+            <div class="stat-num">{{ kicking|default(72) }}</div>
+            <div class="stat-full">Kicking</div>
+           </div>
+           <!-- REF -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">REF</div>
+            <div class="stat-num">{{ reflexes|default(81) }}</div>
+            <div class="stat-full">Reflexes</div>
+           </div>
+           <!-- POS -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">POS</div>
+            <div class="stat-num">{{ gkpositioning|default(77) }}</div>
+            <div class="stat-full">Positioning</div>
+           </div>
+          {% else %}
+           <!-- PAC -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">PAC</div>
+            <div class="stat-num">{{ pace|default(78) }}</div>
+            <div class="stat-full">Pace</div>
+           </div>
+           <!-- SHO -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">SHO</div>
+            <div class="stat-num">{{ shooting|default(76) }}</div>
+            <div class="stat-full">Shooting</div>
+           </div>
+           <!-- PAS -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">PAS</div>
+            <div class="stat-num">{{ passing|default(74) }}</div>
+            <div class="stat-full">Passing</div>
+           </div>
+           <!-- DRI -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">DRI</div>
+            <div class="stat-num">{{ dribbling|default(79) }}</div>
+            <div class="stat-full">Dribbling</div>
+           </div>
+           <!-- DEF -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">DEF</div>
+            <div class="stat-num">{{ defending|default(52) }}</div>
+            <div class="stat-full">Defending</div>
+           </div>
+           <!-- PHY -->
+           <div class="stat-pill-card">
+            <div class="stat-abbr">PHY</div>
+            <div class="stat-num">{{ physicality|default(73) }}</div>
+            <div class="stat-full">Physicality</div>
+           </div>
+          {% endif %}
+         </div>
+        </div>
+
+        <!-- Section 3: Overall Rating Showcase -->
+        <div class="profile-rating-deck">
+         <div class="rating-hero-wrapper">
+          <div class="rating-orb">
+           <span id="rating-number" class="rating-number">{{ prediction }}</span>
+           <span data-template-id="rating-orb-label" class="rating-label">Overall Rating</span>
+          </div>
+          <div class="rating-assessment-block">
+           <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="rating-label-eyebrow">PREDICTED OVERALL RATING</span>
+            <span class="tier-pill">
+             {% if prediction >= 90 %}World-Class Talent (90+)
+             {% elif prediction >= 84 %}Elite First-Team Star (84-89)
+             {% elif prediction >= 78 %}Proven Top-Tier Competitor (78-83)
+             {% elif prediction >= 70 %}Solid Squad Contender (70-77)
+             {% else %}Developing Prospect (&lt;70){% endif %}
+            </span>
+           </div>
+           <h3 id="result-heading" data-template-id="result-heading" class="rating-profile-title">
+            {{ prediction }} OVR Profile Assessment
+           </h3>
+           <p id="result-summary" class="result-summary mb-0">
+            The AI model predicts an overall player rating of <strong>{{ prediction }}</strong> based on the submitted performance attributes.
+           </p>
+          </div>
+         </div>
+        </div>
+
+        {% else %}
+        <!-- Initial Placeholder State (Before Predict Click) -->
+        <div class="profile-awaiting-state text-center">
+         <h3 id="result-heading" data-template-id="result-heading" class="fs-5 fw-bold text-white mb-2">
+          AI Predicted Overall Rating
+         </h3>
+         <p id="result-summary" class="result-summary mb-0" style="max-width: 520px; margin: 0 auto;">
+          The AI model will display the predicted overall player rating here after you submit the form.
+         </p>
+        </div>
+        {% endif %}
        </section>
       </form>
      </div>
     </section>
-    <footer class="dashboard-wrap mt-4 text-center">
-     <p data-template-id="footer-note" class="canva-text footer-note mb-0">FootballIQ estimates are designed for player profiling and comparison.</p>
+
+    <!-- Footer -->
+    <footer class="footer-wrap">
+     <p data-template-id="footer-note" class="footer-note">
+      FootballIQ estimates are designed for player profiling and comparison.
+     </p>
+     <p class="footer-credits">
+      FootballIQ &bull; AI Player Intelligence
+     </p>
     </footer>
    </main>
   </div>
+
   <script>
     const initialValues = {
       position: "ST", age: 24, height: 180, weight: 75,
@@ -535,17 +2106,33 @@
 
     function updateRangeAppearance(input) {
       const value = Number(input.value);
-      const percentage = ((value - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
+      const min = Number(input.min) || 1;
+      const max = Number(input.max) || 99;
+      const percentage = ((value - min) / (max - min)) * 100;
+      
       input.style.background = `linear-gradient(to right, #21d08b 0%, #21d08b ${percentage}%, rgba(196, 255, 223, 0.16) ${percentage}%, rgba(196, 255, 223, 0.16) 100%)`;
-      document.getElementById(input.id + "-value").value = value;
-      document.getElementById(input.id + "-value").textContent = value;
+      
+      const valChip = document.getElementById(input.id + "-value");
+      if (valChip) {
+        valChip.value = value;
+        valChip.textContent = value;
+        
+        // Dynamic subtle color elevation for high stats
+        if (value >= 85) {
+          valChip.style.borderColor = "rgba(76, 255, 178, 0.6)";
+          valChip.style.color = "#ffffff";
+        } else {
+          valChip.style.borderColor = "rgba(33, 208, 139, 0.35)";
+          valChip.style.color = "#a4ffd8";
+        }
+      }
     }
 
     function syncPositionPanels(hideResult = false) {
       const isGoalkeeper = position.value === "GK";
       goalkeeperPanel.classList.toggle("hidden-panel", !isGoalkeeper);
       outfieldPanel.classList.toggle("hidden-panel", isGoalkeeper);
-      if (hideResult) {
+      if (hideResult && resultPanel) {
         resultPanel.classList.remove("visible");
       }
     }
@@ -558,12 +2145,17 @@
     });
 
     ["age", "height", "weight"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => {});
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", () => {});
+      }
     });
 
-    position.addEventListener("change", syncPositionPanels);
+    if (position) {
+      position.addEventListener("change", () => syncPositionPanels(false));
+    }
 
-    const resetButton = document.querySelector('[data-template-id="reset-button"]');
+    const resetButton = document.getElementById("reset-button") || document.querySelector('[data-template-id="reset-button"]');
     if (resetButton) {
       resetButton.addEventListener("click", () => {
         window.location.href = window.location.pathname;
@@ -571,8 +2163,31 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      lucide.createIcons();
-      syncPositionPanels();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+      syncPositionPanels(false);
+
+      // Smooth scroll to prediction result if calculated after POST
+      if (prediction!==null) {
+      setTimeout(() => {
+        const resPanel = document.getElementById("result-panel");
+        if (resPanel) {
+          resPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+      }
+      
+      // Trigger auto-scroll on form submission
+      const predictorForm = document.getElementById("predictor-form");
+      if (predictorForm) {
+        predictorForm.addEventListener("submit", () => {
+          const resPanel = document.getElementById("result-panel");
+          if (resPanel) {
+            resPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
     });
   </script>
  </body>

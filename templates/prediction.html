@@ -177,6 +177,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .status-pill {
@@ -193,6 +194,8 @@
       letter-spacing: 0.05em;
       text-transform: uppercase;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .status-dot {
@@ -1322,8 +1325,36 @@
         padding: 16px 14px 40px;
       }
       .glass-nav {
-        padding: 12px 20px;
+        padding: 10px 16px;
         top: 10px;
+        gap: 10px;
+      }
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+      }
+      .brand-mark svg,
+      .brand-mark i {
+        width: 20px;
+        height: 20px;
+      }
+      .brand-title {
+        font-size: 1.2rem;
+      }
+      .brand-tagline {
+        font-size: 0.68rem;
+        letter-spacing: 0.06em;
+      }
+      .status-pill {
+        padding: 5px 11px;
+        font-size: 0.7rem;
+        gap: 6px;
+        letter-spacing: 0.04em;
+      }
+      .status-dot {
+        width: 6px;
+        height: 6px;
       }
       .hero-section {
         padding: 0 20px;
@@ -1414,6 +1445,38 @@
     }
 
     @media (max-width: 575px) {
+      .glass-nav {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+      .brand-mark svg,
+      .brand-mark i {
+        width: 18px;
+        height: 18px;
+      }
+      .brand-title {
+        font-size: 1.08rem;
+      }
+      .brand-tagline {
+        font-size: 0.62rem;
+        letter-spacing: 0.04em;
+      }
+      .status-pill {
+        padding: 4px 9px;
+        font-size: 0.64rem;
+        gap: 5px;
+        letter-spacing: 0.03em;
+      }
+      .status-dot {
+        width: 6px;
+        height: 6px;
+      }
+
       .predictor-body {
         padding: 18px 14px 24px;
       }
@@ -1639,6 +1702,41 @@
     }
 
     @media (max-width: 380px) {
+      .app-shell {
+        padding: 12px 10px 36px;
+      }
+      .glass-nav {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .brand-mark svg,
+      .brand-mark i {
+        width: 16px;
+        height: 16px;
+      }
+      .brand-title {
+        font-size: 0.98rem;
+      }
+      .brand-tagline {
+        font-size: 0.54rem;
+        letter-spacing: 0.02em;
+      }
+      .status-pill {
+        padding: 3px 7px;
+        font-size: 0.58rem;
+        gap: 4px;
+        letter-spacing: 0.02em;
+      }
+      .status-dot {
+        width: 5px;
+        height: 5px;
+      }
+
       .demographics-grid {
         gap: 4px;
       }

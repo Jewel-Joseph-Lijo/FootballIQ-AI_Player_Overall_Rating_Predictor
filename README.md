@@ -23,7 +23,8 @@ An AI-powered web application that predicts the **overall rating of a football p
 
 ### Machine Learning
 - Scikit-learn
-- Random Forest Regression
+- Gradient Boosting Regression for outfield model
+- Linear Regression for GK model
 - Pandas
 - NumPy
 - Joblib
@@ -67,10 +68,13 @@ Football Player Overall Rating Predictor/
 ├── templates/
 │   └── prediction.html
 │
+├── training/
+│   └── Player Overall Rating Predictor.ipynb
+│   
 └── __pycache__/
 ```
 
-> **Note:** The `dataset` and `model` folders are not included in this repository.
+> **Note:** The `dataset` folder is not included in this repository.
 
 ---
 
@@ -81,10 +85,11 @@ Football Player Overall Rating Predictor/
    - Goalkeepers
    - Outfield Players
 3. Preprocess the data.
-4. Encode outfield player positions using LabelEncoder.
-5. Train two Random Forest Regression models.
-6. Save the trained models using Joblib.
-7. Load the models into the Flask application for prediction.
+4. Encode outfield player positions using One-Hot Encoding.
+5. Train Gradient Boosting Regression model for outfield players.
+6. Train Linear Regression model for GK Players.
+7. Save the trained models using Joblib.
+8. Load the models into the Flask application for prediction.
 
 ---
 

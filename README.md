@@ -87,7 +87,7 @@ Football Player Overall Rating Predictor/
 3. Preprocess the data.
 4. Encode outfield player positions using One-Hot Encoding.
 5. Train Gradient Boosting Regression model for outfield players.
-6. Train Linear Regression model for GK Players.
+6. Train Linear Regression model for Goalkeepers.
 7. Save the trained models using Joblib.
 8. Load the models into the Flask application for prediction.
 

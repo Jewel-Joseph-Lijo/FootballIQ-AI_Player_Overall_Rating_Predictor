@@ -5,11 +5,47 @@ import joblib
 app = Flask(__name__)
 
 # Load Models
-outfield_model = joblib.load("model/outfield_model.pkl")
-gk_model = joblib.load("model/gk_model.pkl")
+outfield_model = joblib.load("models/outfield_model.pkl")
+gk_model = joblib.load("models/gk_model.pkl")
 
-# Load Encoder
-outfield_encoder = joblib.load("model/outfield_encoder.pkl")
+# Outfield model features
+outfield_features = [
+    "Age",
+    "Height",
+    "Weight",
+    "PaceTotal",
+    "ShootingTotal",
+    "PassingTotal",
+    "DribblingTotal",
+    "DefendingTotal",
+    "PhysicalityTotal",
+    "BestPosition_CB",
+    "BestPosition_CDM",
+    "BestPosition_CAM",
+    "BestPosition_CM",
+    "BestPosition_CF",
+    "BestPosition_LB",
+    "BestPosition_LM",
+    "BestPosition_LW",
+    "BestPosition_LWB",
+    "BestPosition_RB",
+    "BestPosition_RM",
+    "BestPosition_RW",
+    "BestPosition_RWB",
+    "BestPosition_ST"
+]
+
+# Goalkeeper model features
+gk_features = [
+    "Age",
+    "Height",
+    "Weight",
+    "GKDiving",
+    "GKHandling",
+    "GKKicking",
+    "GKPositioning",
+    "GKReflexes"
+]
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -47,8 +83,8 @@ def prediction():
             form_values["diving"] = request.form.get("diving", defaults["diving"])
             form_values["handling"] = request.form.get("handling", defaults["handling"])
             form_values["kicking"] = request.form.get("kicking", defaults["kicking"])
-            form_values["reflexes"] = request.form.get("reflexes", defaults["reflexes"])
             form_values["gkpositioning"] = request.form.get("gkpositioning", defaults["gkpositioning"])
+            form_values["reflexes"] = request.form.get("reflexes", defaults["reflexes"])
 
             input_data = pd.DataFrame([[
                 float(form_values["age"]),
@@ -57,18 +93,9 @@ def prediction():
                 float(form_values["diving"]),
                 float(form_values["handling"]),
                 float(form_values["kicking"]),
-                float(form_values["reflexes"]),
                 float(form_values["gkpositioning"]),
-            ]], columns=[
-                "Age",
-                "Height",
-                "Weight",
-                "GKDiving",
-                "GKHandling",
-                "GKKicking",
-                "GKReflexes",
-                "GKPositioning",
-            ])
+                float(form_values["reflexes"]),
+            ]], columns=gk_features)
 
             prediction = round(gk_model.predict(input_data)[0])
 
@@ -80,30 +107,26 @@ def prediction():
             form_values["defending"] = request.form.get("defending", defaults["defending"])
             form_values["physicality"] = request.form.get("physicality", defaults["physicality"])
 
-            position_encoded = outfield_encoder.transform([position])[0]
             input_data = pd.DataFrame([[
                 float(form_values["age"]),
                 float(form_values["height"]),
                 float(form_values["weight"]),
-                position_encoded,
                 float(form_values["pace"]),
                 float(form_values["shooting"]),
                 float(form_values["passing"]),
                 float(form_values["dribbling"]),
                 float(form_values["defending"]),
                 float(form_values["physicality"]),
-            ]], columns=[
-                "Age",
-                "Height",
-                "Weight",
-                "BestPosition",
-                "PaceTotal",
-                "ShootingTotal",
-                "PassingTotal",
-                "DribblingTotal",
-                "DefendingTotal",
-                "PhysicalityTotal",
-            ])
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ]], columns=outfield_features)
+
+            # Set the selected position to 1
+            position_column = "BestPosition_" + position
+
+            if position_column not in outfield_features:
+                raise ValueError("Invalid outfield position selected.")
+
+            input_data[position_column] = 1
 
             prediction = round(outfield_model.predict(input_data)[0])
 
